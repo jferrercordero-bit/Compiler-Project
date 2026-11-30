@@ -1,10 +1,7 @@
-# Parser grammar (Model Designer deliverable, Step 3).
-# Write one production per line. Number productions in order,
-# skipping comments and blank lines.
-# Use ε for an empty production body. The left-hand side of the
-# first production is the start symbol.
-# A symbol is a nonterminal if it appears on the left-hand side
-# of a production. All other symbols in production bodies are terminals.
+# Gramática del parser (Entregable del Model Designer, Paso 3).
+# Una producción por línea, en orden; el número de cada producción es su posición.
+# La cadena vacía se escribe ε. El símbolo inicial es el lado izquierdo de la primera producción.
+# Un símbolo es no terminal si aparece del lado izquierdo de alguna producción; los demás son terminales.
 Program  -> Stmt StmtList
 StmtList -> Stmt StmtList
 StmtList -> ε

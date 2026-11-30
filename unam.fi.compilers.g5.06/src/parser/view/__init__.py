@@ -1,1 +1,1 @@
-"""View layer: parser's inputs and outputs."""
+"""Capa de vista: entrada y salida del parser."""

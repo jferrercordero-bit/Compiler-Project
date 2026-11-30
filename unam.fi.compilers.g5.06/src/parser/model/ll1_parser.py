@@ -1,4 +1,4 @@
-"""Non-recursive Predictive LL(1) Parser: that uses a stack, an input buffer, and the parsing table M[A, a]."""
+"""Parser predictivo LL(1) no recursivo: pila, búfer de entrada y tabla M[A, a]."""
 
 from dataclasses import dataclass
 
@@ -18,7 +18,7 @@ class ParseError(Exception):
 @dataclass(frozen=True)
 class TraceRow:
     step: int
-    stack: str    	# The bottom of the stack is on the left and the top is on the right.
+    stack: str    # fondo a la izquierda, tope a la derecha (como en clase)
     input: str
     action: str
 
@@ -60,7 +60,7 @@ class LL1Parser:
                 if look.terminal == END:
                     log("accept")
                     return root
-                error = self._error([END], look, previous)
+                error = self._error([END], look, previous, stack)
                 log(f"error: {error.message}")
                 raise error
 
@@ -71,13 +71,13 @@ class LL1Parser:
                     stack.pop()
                     previous, pos = look, pos + 1
                     continue
-                error = self._error([top.symbol], look, previous)
+                error = self._error([top.symbol], look, previous, stack)
                 log(f"error: {error.message}")
                 raise error
 
             production = self.table.get(top.symbol, look.terminal)
             if production is None:
-                error = self._error(self.table.expected(top.symbol), look, previous)
+                error = self._error(self.table.expected(top.symbol), look, previous, stack)
                 log(f"error: {error.message}")
                 raise error
             log(str(production))
@@ -88,11 +88,22 @@ class LL1Parser:
                 if child.symbol != EPSILON:
                     stack.append(child)
 
+    def _required_terminal(self, stack: list[Node]) -> str | None:
+        """Primer terminal que la pila exige, saltando no terminales que pueden ser ε."""
+        for node in reversed(stack):
+            if not self.grammar.is_nonterminal(node.symbol):
+                return node.symbol
+            if EPSILON not in self.grammar.first[node.symbol]:
+                return None
+        return None
+
     def _error(self, expected: list[str], look: InputSymbol,
-               previous: InputSymbol | None) -> ParseError:
-        # Report a missing semicolon only when the stack confirms that ';'
-        # is the next required terminal and the input has reached a boundary.
-        if previous is not None and ";" in expected and (
+               previous: InputSymbol | None, stack: list[Node]) -> ParseError:
+        # Un ';' que falta al final de una línea (o de la entrada) se detecta en el token
+        # siguiente; el error pertenece a la línea del último token consumido. Solo se
+        # reporta así si la pila confirma que ';' es lo siguiente que falta: en
+        # "int x = (10" lo que falta primero es ')'.
+        if previous is not None and self._required_terminal(stack) == ";" and (
                 look.terminal == END or look.line > previous.line):
             return ParseError(previous.line, f"missing ';' after '{previous.lexeme}'")
         if look.terminal == END:

@@ -1,8 +1,9 @@
-"""Evaluate the semantic rules on a completed parse tree.
+"""Traducción dirigida por la sintaxis: evalúa las reglas semánticas sobre el árbol completo.
 
-The attribute rules are L-attributed. A left-to-right, depth-first
-traversal evaluates them in dependency order. Inherited attributes
-are passed as arguments, and synthesized attributes are returned.
+Es una definición L-atribuida (Paso 10.3 del diseño): cada atributo heredado depende
+solo del padre y de los hermanos a su izquierda, así que un recorrido en profundidad
+de izquierda a derecha calcula todos los atributos en una sola pasada. Los heredados
+viajan como parámetros y los sintetizados como valor de retorno.
 """
 
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ from .parse_tree import Node
 from .type_system import (CONSTANT_TYPE, ERROR, WIDTH, arithmetic, assignable,
                           negate)
 
-UNDECLARED = "TBD"   # Placeholder type assigned by the lexer to identifiers in the symbol table.
+UNDECLARED = "TBD"   # tipo que deja el lexer en la tabla de símbolos
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,7 @@ class SDTEvaluator:
     def __init__(self, symbols: SymbolTable) -> None:
         self.symbols = symbols
         self.errors: list[SDTError] = []
-        self.offset = 0          # Next available relative address.
+        self.offset = 0          # siguiente dirección relativa libre
         self.declared_in: dict[str, int] = {}
 
     def evaluate(self, root: Node) -> list[SDTError]:
@@ -57,7 +58,7 @@ class SDTEvaluator:
             self._assign(child)
 
     # (6) Decl → Type id Decl'
-    # Pass Type.type as Decl'.inh. Check the initializer before registering a new declaration.
+    #     Decl'.type := Type.type;  al final: verificar que id no exista y addtype(id, Type.type)
     def _decl(self, node: Node) -> None:
         type_node, id_node, rest = node.children
         declared_type = self._type(type_node)
@@ -78,8 +79,8 @@ class SDTEvaluator:
         self.declared_in[name] = line
         id_node.attrs["address"] = entry.address
 
-    # (7) Decl' → ;                  There is no initializer to check.
-    # (8) Decl' → = Expr ;  Check assignable(Decl'.inh, Expr.type) if Expr.type is not ERROR.
+    # (7) Decl' → ;                  sin regla
+    # (8) Decl' → = Expr ;           assignable(Decl'.type, Expr.type)
     def _decl_rest(self, node: Node, declared_type: str, name: str) -> None:
         if node.production.number == 7:
             return
@@ -89,7 +90,7 @@ class SDTEvaluator:
             self._error(node.children[0].token.line,
                         f"type mismatch: '{name}' is {declared_type} but the value is {value_type}")
 
-    # (9) Assign → id = Expr ;  Check the target declaration and evaluate Expr.
+    # (9) Assign → id = Expr ;       id declarado y assignable(id.type, Expr.type)
     def _assign(self, node: Node) -> None:
         id_node, eq, expr, _ = node.children
         name = id_node.token.lexeme
@@ -160,7 +161,7 @@ class SDTEvaluator:
 
     # (22) Factor → ( Expr )         Factor.type := Expr.type
     # (23) Factor → - Factor1        Factor.type := negate(Factor1.type)
-    # (24) Factor → id               Factor.type := lookup(id).type, Use the declared type or report an undeclared identifier.
+    # (24) Factor → id               Factor.type := lookup(id).type, o error si no está declarado
     # (25) num → int   (26) real → float   (27) chr → char
     def _factor(self, node: Node) -> str:
         number = node.production.number
