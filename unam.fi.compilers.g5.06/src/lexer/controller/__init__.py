@@ -1,1 +1,1 @@
-"""Capa de controlador: orquesta las etapas."""
+"""Controller layer: orchestrates the stages."""

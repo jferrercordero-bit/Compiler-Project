@@ -1,6 +1,6 @@
-"""Pruebas automáticas del lexer.
+"""Automated tests for the lexer.
 
-Ejecutar desde la raíz del repositorio:
+Run from the repository root:
     python -m unittest discover -s tests -v
 """
 
@@ -40,7 +40,7 @@ def types(result):
 
 
 class ReadingExamples(unittest.TestCase):
-    """T1 a T8: los casos de la práctica y del reporte original."""
+    """T1 through T8 cover examples from the assignment and the original report."""
 
     def test_t1_printf_example(self):
         r = lex('printf("This is an example");')
@@ -90,7 +90,7 @@ class ReadingExamples(unittest.TestCase):
 
 
 class NewTokenKinds(unittest.TestCase):
-    """T9 a T13: chars, booleanos, escapes y el catálogo completo."""
+    """T9 through T13 cover character constants, booleans, escape sequences, and the full token catalog."""
 
     def test_t9_char_constant(self):
         r = lex("char c = 'a';")
@@ -125,7 +125,7 @@ class NewTokenKinds(unittest.TestCase):
 
 
 class PriorityRules(unittest.TestCase):
-    """Las cinco reglas de prioridad (sección 3)."""
+    """Tests for the five token priority rules in Section 3."""
 
     def test_rule1_longest_match(self):
         r = lex("a<=b==c!=d&&e||f")
@@ -202,7 +202,7 @@ class ErrorsAndPositions(unittest.TestCase):
 
 
 class ModelIntegrity(unittest.TestCase):
-    """El código es una copia fiel del diseño del Model Designer."""
+    """Checks the token catalog, transition table, and character classes against the design."""
 
     def test_catalog_types_numbered_in_order(self):
         # 45 tipos de la primera entrega y 7 agregados en el proyecto final.
@@ -226,7 +226,6 @@ class ModelIntegrity(unittest.TestCase):
             self.assertEqual(char_class(ch), cls)
 
     def test_no_regex_library_is_used(self):
-        # Opción teórica de la práctica (puntos extra): ni FLEX ni bibliotecas de regex.
         for source in (ROOT / "src").rglob("*.py"):
             text = source.read_text(encoding="utf-8")
             self.assertNotIn("import re", text, source.name)

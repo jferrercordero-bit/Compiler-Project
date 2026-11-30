@@ -1,4 +1,4 @@
-"""Ejecuta las fases en orden: lexer → tokens → parser LL(1) → árbol → SDT."""
+"""Run lexical analysis, LL(1) parsing, and semantic analysis in order."""
 
 from dataclasses import dataclass, field
 
@@ -30,14 +30,14 @@ class ParseResult:
 
     @property
     def sdt_ok(self) -> bool:
-        # Sin árbol completo no hay dónde evaluar los atributos: el SDT no se verifica.
+        # Require a completed semantic analysis with no reported errors.
         return self.parsing_ok and not self.sdt_errors
 
 
 class ParserController:
     def __init__(self) -> None:
-        # La gramática y la tabla se construyen una sola vez; si la gramática
-        # no fuera LL(1), LL1Table lanza LL1Conflict aquí mismo.
+        # Build the grammar and parsing table once per controller instance.
+        # LL1Table raises LL1Conflict if two productions need the same cell.
         self.grammar = Grammar.load()
         self.table = LL1Table(self.grammar)
         self.parser = LL1Parser(self.table)
@@ -47,7 +47,7 @@ class ParserController:
         lexed = self.lexer.run(text)
         result = ParseResult(adapt(lexed.tokens), lexed.symbols)
         if lexed.errors:
-            # La entrada del parser debe ser una secuencia válida de tokens.
+            # Skip parsing and semantic analysis if the lexer reports errors.
             result.lexical_errors = lexed.errors
             return result
         try:

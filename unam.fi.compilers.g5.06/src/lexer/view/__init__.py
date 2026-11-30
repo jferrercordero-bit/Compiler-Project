@@ -1,1 +1,1 @@
-"""Capa de vista: entrada y salida."""
+"""View layer: input and output."""

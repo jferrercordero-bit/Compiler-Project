@@ -1,10 +1,10 @@
-"""Catálogo de tipos de token: los 45 de la primera entrega y 7 agregados para el proyecto final."""
+"""Definition of the token types and their classes. The classes are used to group the types in the output."""
 
 from enum import Enum
 
 
 class TokenClass(Enum):
-    """Las 7 clases vistas en clase. El valor es la etiqueta que se imprime."""
+    """The 7 classes seen during class. The value is the label that is printed."""
 
     KEYWORD = "keyword"
     IDENTIFIER = "identifier"
@@ -16,12 +16,12 @@ class TokenClass(Enum):
 
     @property
     def label(self) -> str:
-        """Etiqueta en minúsculas, para la línea con la secuencia de tokens."""
+        """Label in lowercase, for the line with the sequence of tokens."""
         return self.value
 
     @property
     def title(self) -> str:
-        """Etiqueta con mayúscula inicial, para las líneas 'Class: lexeme'."""
+        """Label with initial uppercase, for the lines 'Class: lexeme'."""
         return self.value.capitalize()
 
 
@@ -35,7 +35,7 @@ _S = TokenClass.SPECIAL
 
 
 class TokenType(Enum):
-    """Cada tipo guarda su número en el catálogo y su clase."""
+    """Each type keeps its number in the catalog and its class."""
 
     INT = (1, _K)
     FLOAT = (2, _K)
@@ -82,7 +82,7 @@ class TokenType(Enum):
     COMMA = (43, _P)
     HASH = (44, _S)
     DOT = (45, _S)
-    # Agregados en el proyecto final (palabras reservadas y ':' de switch/case).
+    # Added during final phase.
     BOOL = (46, _K)
     BREAK = (47, _K)
     CONTINUE = (48, _K)

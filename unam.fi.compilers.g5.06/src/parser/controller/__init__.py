@@ -1,1 +1,1 @@
-"""Capa de controlador: lexer -> parser -> SDT."""
+"""Controller layer: lexer -> parser -> SDT."""
