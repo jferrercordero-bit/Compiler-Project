@@ -1,4 +1,4 @@
-"""Parse tree nodes and their text representation."""
+"""Árbol de análisis sintáctico. El SDT guarda sus atributos en cada nodo."""
 
 from dataclasses import dataclass, field
 
@@ -12,8 +12,8 @@ _LEXEME_TERMINALS = {"id", "num", "real", "chr"}
 class Node:
     symbol: str
     children: list["Node"] = field(default_factory=list)
-    production: Production | None = None   # The production used to expand this nonterminal.
-    token: InputSymbol | None = None       # The input token matched by this terminal leaf.
+    production: Production | None = None   # solo en no terminales ya expandidos
+    token: InputSymbol | None = None       # solo en hojas terminales ya emparejadas
     attrs: dict[str, object] = field(default_factory=dict)
 
     def label(self) -> str:
@@ -27,7 +27,7 @@ class Node:
         return text
 
     def leaves(self) -> list["Node"]:
-        """Return leaf nodes from left to right, excluding ε."""
+        """Hojas terminales de izquierda a derecha (sin ε): el 'producto' del árbol."""
         if not self.children:
             return [] if self.symbol == EPSILON else [self]
         return [leaf for child in self.children for leaf in child.leaves()]

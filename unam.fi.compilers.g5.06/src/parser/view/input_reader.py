@@ -1,4 +1,4 @@
-"""Read source code from a string (--text), a file (--file), or standard input."""
+"""Lee la entrada: una cadena (--text), un archivo (--file) o la entrada estándar."""
 
 import argparse
 import sys
@@ -9,17 +9,17 @@ class InputReader:
     def __init__(self) -> None:
         self.parser = argparse.ArgumentParser(
             prog="python parse.py",
-            description="LL(1) parser and SDT evaluator for unam.fi.compilers.g5.06",
+            description="Parser LL(1) y SDT de unam.fi.compilers.g5.06",
         )
         source = self.parser.add_mutually_exclusive_group()
-        source.add_argument("--text", help="Source code to analyze")
-        source.add_argument("--file", help="Path to the source file")
+        source.add_argument("--text", help="cadena a analizar")
+        source.add_argument("--file", help="ruta del archivo a analizar")
         self.parser.add_argument("--trace", action="store_true",
-                                 help="Show the LL(1) parser trace with the stack, remaining input, and action")
+                                 help="muestra la traza del parser LL(1): pila, entrada y acción")
         self.parser.add_argument("--tree", action="store_true",
-                                 help="Show the parse tree annotated with semantic attributes")
+                                 help="muestra el árbol de análisis anotado con los atributos del SDT")
         self.parser.add_argument("--symbols", action="store_true",
-                                 	help="Show the symbol table after semantic analysis")
+                                 help="muestra la tabla de símbolos que completa el SDT")
 
     def read(self, argv: list[str] | None = None) -> tuple[str, argparse.Namespace]:
         options = self.parser.parse_args(argv)

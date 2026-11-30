@@ -1,4 +1,4 @@
-"""Start point.
+"""Punto de entrada.
 
     python main.py --text "int a = 10;"
     python main.py --file samples/example1.c
@@ -17,7 +17,7 @@ from lexer.view.output_formatter import OutputFormatter  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8") 
+        sys.stdout.reconfigure(encoding="utf-8")  # acentos y comillas en Windows
     text, options = InputReader().read(argv)
     result = LexerController().run(text)
     print(OutputFormatter().format(result, detail=options.detail))

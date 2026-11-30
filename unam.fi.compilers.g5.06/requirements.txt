@@ -1,0 +1,3 @@
+# The compiler only uses the Python standard library (3.10 or later).
+# Tkinter comes with Python on Windows and macOS. On Linux install python3-tk.
+# Graphviz is optional and is a system program, not a pip package.

@@ -1,6 +1,6 @@
-"""Automated tests for the lexer.
+"""Pruebas automáticas del lexer.
 
-Run from the repository root:
+Ejecutar desde la raíz del repositorio:
     python -m unittest discover -s tests -v
 """
 
@@ -40,7 +40,7 @@ def types(result):
 
 
 class ReadingExamples(unittest.TestCase):
-    """T1 through T8 cover examples from the assignment and the original report."""
+    """T1 a T8: los casos de la práctica y del reporte original."""
 
     def test_t1_printf_example(self):
         r = lex('printf("This is an example");')
@@ -90,7 +90,7 @@ class ReadingExamples(unittest.TestCase):
 
 
 class NewTokenKinds(unittest.TestCase):
-    """T9 through T13 cover character constants, booleans, escape sequences, and the full token catalog."""
+    """T9 a T13: chars, booleanos, escapes y el catálogo completo."""
 
     def test_t9_char_constant(self):
         r = lex("char c = 'a';")
@@ -115,12 +115,17 @@ class NewTokenKinds(unittest.TestCase):
     def test_t13_all_45_token_types_once(self):
         r = lex((SAMPLES / "all_tokens.c").read_text(encoding="utf-8"))
         self.assertEqual(len(r.tokens), 45)
-        self.assertEqual(types(r), list(TokenType))
+        self.assertEqual(types(r), list(TokenType)[:45])
+        self.assertEqual(r.errors, [])
+
+    def test_t14_final_project_tokens(self):
+        r = lex("bool break continue switch case default :")
+        self.assertEqual(types(r), list(TokenType)[45:])
         self.assertEqual(r.errors, [])
 
 
 class PriorityRules(unittest.TestCase):
-    """Tests for the five token priority rules in Section 3."""
+    """Las cinco reglas de prioridad (sección 3)."""
 
     def test_rule1_longest_match(self):
         r = lex("a<=b==c!=d&&e||f")
@@ -197,10 +202,11 @@ class ErrorsAndPositions(unittest.TestCase):
 
 
 class ModelIntegrity(unittest.TestCase):
-    """Checks the token catalog, transition table, and character classes against the design."""
+    """El código es una copia fiel del diseño del Model Designer."""
 
-    def test_catalog_has_45_types_numbered_in_order(self):
-        self.assertEqual([t.number for t in TokenType], list(range(1, 46)))
+    def test_catalog_types_numbered_in_order(self):
+        # 45 tipos de la primera entrega y 7 agregados en el proyecto final.
+        self.assertEqual([t.number for t in TokenType], list(range(1, 53)))
 
     def test_transition_table_shape(self):
         table = TransitionTable()

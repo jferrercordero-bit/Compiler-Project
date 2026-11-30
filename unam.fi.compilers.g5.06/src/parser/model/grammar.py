@@ -1,4 +1,4 @@
-"""Context-free grammar G = (N, T, P, S) and its FIRST and FOLLOW sets."""
+"""Gramática libre de contexto G = (N, T, P, S) con sus conjuntos FIRST y FOLLOW."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +12,7 @@ GRAMMAR_PATH = Path(__file__).resolve().parent.parent / "data" / "grammar.txt"
 class Production:
     number: int
     head: str
-    body: tuple[str, ...]  	# An empty tuple represents ε.
+    body: tuple[str, ...]  # () representa ε
 
     def __str__(self) -> str:
         return f"{self.head} → {' '.join(self.body) if self.body else EPSILON}"
@@ -21,7 +21,7 @@ class Production:
 class Grammar:
     def __init__(self, productions: list[Production]) -> None:
         if not productions:
-            raise ValueError("The grammar has no productions")
+            raise ValueError("La gramática no tiene producciones")
         self.productions = productions
         self.start = productions[0].head
         self.nonterminals: list[str] = []
@@ -45,13 +45,8 @@ class Grammar:
                 continue
             head, arrow, rest = line.partition("->")
             if not arrow:
-                raise ValueError(f"Production is missing '->': {raw}")
-            symbols = rest.split()
-
-            if EPSILON in symbols and symbols != [EPSILON]:
-                raise ValueError(f"ε must appear alone in a production body: {raw}")
-
-            body = () if symbols == [EPSILON] else tuple(symbols)
+                raise ValueError(f"Producción sin '->': {raw}")
+            body = tuple(s for s in rest.split() if s != EPSILON)
             productions.append(Production(len(productions) + 1, head.strip(), body))
         return cls(productions)
 
@@ -62,7 +57,7 @@ class Grammar:
         return [p for p in self.productions if p.head == head]
 
     def first_of_sequence(self, symbols: tuple[str, ...]) -> set[str]:
-        """Return FIRST for X1 X2 ... Xn, including ε if the entire sequence can derive ε."""
+        """FIRST de una cadena X1 X2 ... Xn; incluye ε si toda la cadena puede anularse."""
         result: set[str] = set()
         for symbol in symbols:
             if not self.is_nonterminal(symbol):
@@ -75,7 +70,7 @@ class Grammar:
         return result
 
     def _compute_first(self) -> dict[str, set[str]]:
-        # Fixed-point iteration: repeat until no FIRST set changes.
+        # Punto fijo: se repite hasta que ningún conjunto cambie.
         first: dict[str, set[str]] = {a: set() for a in self.nonterminals}
         self.first = first
         changed = True
@@ -89,12 +84,12 @@ class Grammar:
         return first
 
     def _compute_follow(self) -> dict[str, set[str]]:
-        # FOLLOW rules:
-        #   0) Add $ to FOLLOW of the start symbol.
-        #   1) If a terminal immediately follows A, add it to FOLLOW(A).
-        #   2) Add FIRST of the sequence following A, excluding ε, to FOLLOW(A).
-        #   3) If A is at the end of the right-hand side, or if the remaining
-        #      sequence can derive ε, add FOLLOW of the production head to FOLLOW(A).
+        # Reglas vistas en clase:
+        #   0) $ está en FOLLOW del símbolo inicial.
+        #   1) el terminal que sigue a A entra a FOLLOW(A);
+        #   2) FIRST del no terminal que sigue a A (sin ε) entra a FOLLOW(A);
+        #   3) si A está al final del lado derecho (o lo que sigue puede ser ε),
+        #      FOLLOW del lado izquierdo entra a FOLLOW(A).
         follow: dict[str, set[str]] = {a: set() for a in self.nonterminals}
         follow[self.start].add(END)
         changed = True

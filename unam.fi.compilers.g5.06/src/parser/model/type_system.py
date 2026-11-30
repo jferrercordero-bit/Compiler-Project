@@ -1,14 +1,15 @@
-"""SDT types sistem."""
+"""Sistema de tipos del SDT (Paso 10.4 del diseño)."""
 
 INT, FLOAT, CHAR, ERROR = "int", "float", "char", "error"
 NUMERIC = frozenset({INT, FLOAT})
-WIDTH = {INT: 4, FLOAT: 4, CHAR: 1}   # bytes for relative address
+WIDTH = {INT: 4, FLOAT: 4, CHAR: 1}   # bytes, para la dirección relativa
 CONSTANT_TYPE = {"num": INT, "real": FLOAT, "chr": CHAR}
 
 
 def arithmetic(op: str, left: str, right: str) -> tuple[str, str | None]:
-    """Type result from left op right. Raises an error if invalid operation
+    """Tipo del resultado de left op right, y un mensaje si la operación no es válida.
 
+    'error' en un operando ya se reportó antes: se propaga sin repetir el mensaje.
     """
     if ERROR in (left, right):
         return ERROR, None
@@ -30,5 +31,5 @@ def negate(operand: str) -> tuple[str, str | None]:
 
 
 def assignable(target: str, source: str) -> bool:
-    """Same type or int to float."""
+    """Igual tipo, o int hacia float (ampliación sin pérdida). Nada más."""
     return target == source or (target == FLOAT and source == INT)

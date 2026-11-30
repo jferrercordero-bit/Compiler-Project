@@ -1,11 +1,11 @@
-"""Convert lexer tokens into parser input symbols."""
+"""Convierte los tokens del lexer en los terminales de la gramática (Paso 2 del diseño)."""
 
 from dataclasses import dataclass
 
 from lexer.model.token import Token
 from lexer.model.token_type import TokenType
 
-# Map these token types to fixed symbols regardless of their lexemes..
+# Tokens cuyo terminal es su clase y no su lexema.
 _BY_TYPE = {
     TokenType.ID: "id",
     TokenType.INT_CONST: "num",
@@ -17,7 +17,7 @@ _BY_TYPE = {
 
 @dataclass(frozen=True)
 class InputSymbol:
-    """A parser input symbol with its original lexeme, line, and column."""
+    """Un símbolo de la entrada del parser: terminal de la gramática más su token de origen."""
 
     terminal: str
     lexeme: str
@@ -29,9 +29,10 @@ class InputSymbol:
 
 
 def adapt(tokens: list[Token]) -> list[InputSymbol]:
-    """Map selected token types to fixed symbols and use the lexeme otherwise.
-    STRING maps to 'str', which is outside the current grammar. Other
-    unsupported tokens, such as 'return' and '==', keep their lexemes.
+    """Palabras reservadas, operadores y puntuación usan su lexema como terminal.
+
+    Un token que la gramática no usa (por ejemplo return o ==) conserva su lexema;
+    como no tiene columna en la tabla LL(1), el parser lo reporta como inesperado.
     """
     return [
         InputSymbol(_BY_TYPE.get(t.type, t.lexeme), t.lexeme, t.line, t.column)

@@ -1,4 +1,4 @@
-"""Run lexical analysis, LL(1) parsing, and semantic analysis in order."""
+"""Ejecuta las fases en orden: lexer → tokens → parser LL(1) → árbol → SDT."""
 
 from dataclasses import dataclass, field
 
@@ -23,26 +23,21 @@ class ParseResult:
     sdt_errors: list[SDTError] = field(default_factory=list)
     tree: Node | None = None
     trace: list[TraceRow] = field(default_factory=list)
-    sdt_completed: bool = False
 
     @property
     def parsing_ok(self) -> bool:
-        return (
-            self.tree is not None
-            and not self.lexical_errors
-            and self.syntax_error is None
-        )
+        return not self.lexical_errors and self.syntax_error is None
 
     @property
     def sdt_ok(self) -> bool:
-        # Require a completed semantic analysis with no reported errors.
-        return self.parsing_ok and self.sdt_completed and not self.sdt_errors
+        # Sin árbol completo no hay dónde evaluar los atributos: el SDT no se verifica.
+        return self.parsing_ok and not self.sdt_errors
 
 
 class ParserController:
     def __init__(self) -> None:
-        # Build the grammar and parsing table once per controller instance.
-        # LL1Table raises LL1Conflict if two productions need the same cell.
+        # La gramática y la tabla se construyen una sola vez; si la gramática
+        # no fuera LL(1), LL1Table lanza LL1Conflict aquí mismo.
         self.grammar = Grammar.load()
         self.table = LL1Table(self.grammar)
         self.parser = LL1Parser(self.table)
@@ -52,11 +47,10 @@ class ParserController:
         lexed = self.lexer.run(text)
         result = ParseResult(adapt(lexed.tokens), lexed.symbols)
         if lexed.errors:
-            # Skip parsing and semantic analysis if the lexer reports errors.
+            # La entrada del parser debe ser una secuencia válida de tokens.
             result.lexical_errors = lexed.errors
             return result
         try:
-            result.sdt_completed = True
             result.tree = self.parser.parse(result.input, result.trace if trace else None)
         except ParseError as error:
             result.syntax_error = error

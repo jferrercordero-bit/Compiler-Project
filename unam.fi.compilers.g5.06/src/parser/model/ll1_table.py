@@ -1,4 +1,4 @@
-"""Predictive LL(1) Parsing table M[A, a] built from FIRST and FOLLOW sets."""
+"""Tabla de análisis LL(1) M[A, a] construida a partir de FIRST y FOLLOW."""
 
 import csv
 import io
@@ -8,13 +8,13 @@ from .grammar import END, EPSILON, Grammar, Production
 
 TABLE_PATH = Path(__file__).resolve().parent.parent / "data" / "ll1_table.csv"
 
-# Column order: types, operands, operators, punctuation, and the end marker.
+# Orden de columnas para leer la tabla: tipos, operandos, operadores y puntuación.
 COLUMN_ORDER = ["int", "float", "char", "id", "num", "real", "chr",
                 "=", "+", "-", "*", "/", "%", "(", ")", ";", END]
 
 
 class LL1Conflict(Exception):
-    """Raised when two different productions are assigned to the same cell."""
+    """Dos producciones quieren la misma celda: la gramática no es LL(1)."""
 
 
 class LL1Table:
@@ -25,8 +25,10 @@ class LL1Table:
         self.cells: dict[tuple[str, str], Production] = {}
         for p in grammar.productions:
             first = grammar.first_of_sequence(p.body)
+            # Regla de clase 2: la producción va bajo cada terminal de FIRST(α).
             for a in first - {EPSILON}:
                 self._place(p, a)
+            # Regla de clase 1: si α puede ser ε, va bajo cada terminal de FOLLOW(A).
             if EPSILON in first:
                 for b in grammar.follow[p.head]:
                     self._place(p, b)
@@ -35,8 +37,8 @@ class LL1Table:
         key = (p.head, terminal)
         if key in self.cells and self.cells[key] != p:
             raise LL1Conflict(
-                f"Conflict at M[{p.head}, {terminal}]: "
-                f"productions {self.cells[key].number} and {p.number}."
+                f"M[{p.head}, {terminal}] tendría dos producciones: "
+                f"({self.cells[key].number}) y ({p.number})"
             )
         self.cells[key] = p
 
@@ -44,7 +46,7 @@ class LL1Table:
         return self.cells.get((nonterminal, terminal))
 
     def expected(self, nonterminal: str) -> list[str]:
-        """Return the terminals with entries in the given nonterminal's row."""
+        """Terminales con entrada en la fila de A: lo único que el parser acepta ahí."""
         return [a for a in self.columns if (nonterminal, a) in self.cells]
 
     def to_csv(self) -> str:

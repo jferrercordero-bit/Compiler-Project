@@ -1,4 +1,4 @@
-"""Start point of Parser and SDT.
+"""Punto de entrada del parser y SDT.
 
     python parse.py --text "int x = 10;"
     python parse.py --file samples/parser/valid_program.c --tree --symbols
@@ -17,7 +17,7 @@ from parser.view.output_formatter import OutputFormatter  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8") 
+        sys.stdout.reconfigure(encoding="utf-8")  # ε, → y acentos en Windows
     text, options = InputReader().read(argv)
     result = ParserController().run(text, trace=options.trace)
     print(OutputFormatter().format(result, trace=options.trace, tree=options.tree,

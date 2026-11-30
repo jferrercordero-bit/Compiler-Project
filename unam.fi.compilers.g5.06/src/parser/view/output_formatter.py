@@ -1,4 +1,4 @@
-"""Format the output required by the assignment (Step 12 )."""
+"""Salidas pedidas en la práctica (Paso 12 del diseño)."""
 
 from itertools import groupby
 

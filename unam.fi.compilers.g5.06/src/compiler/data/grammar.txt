@@ -1,0 +1,130 @@
+# Gramática LL(1) del compilador final (subconjunto de C).
+# Una producción por línea: Cabeza -> cuerpo. ε es la cadena vacía.
+# El número de cada producción es su posición en el archivo.
+
+# ---- Programa: variables globales y funciones ----
+Program -> ExtList
+ExtList -> External ExtList
+ExtList -> ε
+External -> type id ExtRest
+ExtRest -> ( Params ) Block
+ExtRest -> DeclRest ;
+Params -> Param ParamMore
+Params -> ε
+ParamMore -> , Param ParamMore
+ParamMore -> ε
+Param -> type ParamName
+ParamName -> id
+ParamName -> ε
+
+# ---- Declaraciones ----
+DeclRest -> Dims Init DeclMore
+DeclMore -> , id Dims Init DeclMore
+DeclMore -> ε
+Dims -> [ num ] Dim2
+Dims -> ε
+Dim2 -> [ num ]
+Dim2 -> ε
+Init -> = InitVal
+Init -> ε
+InitVal -> Expr
+InitVal -> { InitList }
+InitList -> InitItem InitMore
+InitMore -> , InitItem InitMore
+InitMore -> ε
+InitItem -> Expr
+InitItem -> { ExprList }
+ExprList -> Expr ExprMore
+ExprMore -> , Expr ExprMore
+ExprMore -> ε
+
+# ---- Sentencias ----
+Block -> { StmtList }
+StmtList -> Stmt StmtList
+StmtList -> ε
+Stmt -> type id DeclRest ;
+Stmt -> id IdStmt ;
+Stmt -> IfStmt
+Stmt -> while ( Expr ) Block
+Stmt -> for ( ForInit ; ForCond ; ForUpdate ) Block
+Stmt -> switch ( Expr ) { CaseList DefaultPart }
+Stmt -> break ;
+Stmt -> continue ;
+Stmt -> return RetVal ;
+Stmt -> print ( Expr ) ;
+Stmt -> printf ( str PrintArgs ) ;
+Stmt -> Block
+IdStmt -> = Expr
+IdStmt -> [ Expr ] Index2 = Expr
+IdStmt -> ( Args )
+Index2 -> [ Expr ]
+Index2 -> ε
+IfStmt -> if ( Expr ) Block ElsePart
+ElsePart -> else ElseBody
+ElsePart -> ε
+ElseBody -> Block
+ElseBody -> IfStmt
+ForInit -> type id = Expr
+ForInit -> id = Expr
+ForInit -> ε
+ForCond -> Expr
+ForCond -> ε
+ForUpdate -> id = Expr
+ForUpdate -> ε
+CaseList -> case CaseConst : StmtList CaseList
+CaseList -> ε
+CaseConst -> num
+CaseConst -> chr
+CaseConst -> true
+CaseConst -> false
+DefaultPart -> default : StmtList
+DefaultPart -> ε
+RetVal -> Expr
+RetVal -> ε
+PrintArgs -> , Expr PrintArgs
+PrintArgs -> ε
+Args -> Expr ExprMore
+Args -> ε
+
+# ---- Expresiones, de menor a mayor precedencia ----
+# La asignación también es una expresión (return a = a + 1;). Es asociativa a la derecha.
+Expr -> And Or' AssignTail
+AssignTail -> = Expr
+AssignTail -> ε
+Or' -> || And Or'
+Or' -> ε
+And -> Eq And'
+And' -> && Eq And'
+And' -> ε
+Eq -> Rel Eq'
+Eq' -> == Rel Eq'
+Eq' -> != Rel Eq'
+Eq' -> ε
+Rel -> Add Rel'
+Rel' -> < Add Rel'
+Rel' -> <= Add Rel'
+Rel' -> > Add Rel'
+Rel' -> >= Add Rel'
+Rel' -> ε
+Add -> Mul Add'
+Add' -> + Mul Add'
+Add' -> - Mul Add'
+Add' -> ε
+Mul -> Unary Mul'
+Mul' -> * Unary Mul'
+Mul' -> / Unary Mul'
+Mul' -> % Unary Mul'
+Mul' -> ε
+Unary -> - Unary
+Unary -> ! Unary
+Unary -> Primary
+Primary -> ( Expr )
+Primary -> id IdExpr
+Primary -> num
+Primary -> real
+Primary -> chr
+Primary -> true
+Primary -> false
+IdExpr -> [ Expr ] Index2
+IdExpr -> ( Args )
+IdExpr -> ε

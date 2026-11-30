@@ -1,4 +1,4 @@
-"""Catálogo de los 45 tipos de token (sección 2 del Entregable del Model Designer)."""
+"""Catálogo de tipos de token: los 45 de la primera entrega y 7 agregados para el proyecto final."""
 
 from enum import Enum
 
@@ -82,6 +82,14 @@ class TokenType(Enum):
     COMMA = (43, _P)
     HASH = (44, _S)
     DOT = (45, _S)
+    # Agregados en el proyecto final (palabras reservadas y ':' de switch/case).
+    BOOL = (46, _K)
+    BREAK = (47, _K)
+    CONTINUE = (48, _K)
+    SWITCH = (49, _K)
+    CASE = (50, _K)
+    DEFAULT = (51, _K)
+    COLON = (52, _P)
 
     def __init__(self, number: int, token_class: TokenClass) -> None:
         self.number = number

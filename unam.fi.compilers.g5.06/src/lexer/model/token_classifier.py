@@ -8,6 +8,10 @@ LOOKUP = {
     "void": T.VOID, "return": T.RETURN, "if": T.IF, "else": T.ELSE,
     "while": T.WHILE, "for": T.FOR, "print": T.PRINT,
     "true": T.TRUE, "false": T.FALSE,
+    # Proyecto final
+    "bool": T.BOOL, "break": T.BREAK, "continue": T.CONTINUE, "switch": T.SWITCH,
+    "case": T.CASE, "default": T.DEFAULT,
+    # printf sigue siendo identificador, como en la primera entrega; el parser lo reconoce.
 }
 
 OPERATORS = {
@@ -19,7 +23,7 @@ OPERATORS = {
 
 PUNCTUATION = {
     "(": T.LPAREN, ")": T.RPAREN, "{": T.LBRACE, "}": T.RBRACE,
-    "[": T.LBRACKET, "]": T.RBRACKET, ";": T.SEMI, ",": T.COMMA,
+    "[": T.LBRACKET, "]": T.RBRACKET, ";": T.SEMI, ",": T.COMMA, ":": T.COLON,
 }
 
 SPECIALS = {"#": T.HASH, ".": T.DOT}

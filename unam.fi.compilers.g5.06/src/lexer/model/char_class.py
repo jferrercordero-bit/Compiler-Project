@@ -18,7 +18,7 @@ _SINGLE = {
     "|": "BAR",
     "+": "ARITH", "-": "ARITH", "%": "ARITH",
     "(": "PUNCT", ")": "PUNCT", "{": "PUNCT", "}": "PUNCT",
-    "[": "PUNCT", "]": "PUNCT", ";": "PUNCT", ",": "PUNCT",
+    "[": "PUNCT", "]": "PUNCT", ";": "PUNCT", ",": "PUNCT", ":": "PUNCT",
     "#": "HASH",
     " ": "WS", "\t": "WS", "\r": "WS",
     "\n": "NL",
