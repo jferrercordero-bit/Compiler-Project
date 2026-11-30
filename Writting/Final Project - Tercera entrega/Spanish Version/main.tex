@@ -1,0 +1,1016 @@
+\documentclass[12pt,letterpaper]{article}
+
+% --- Paquetes ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{mathptmx} % Fuente estilo Times New Roman
+\usepackage{booktabs}  % Tablas simples con líneas finas
+\usepackage{array}
+\usepackage{caption}   % Formato de las notas de tabla
+\usepackage{float}     % Permite [H] para fijar las tablas
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{longtable}  % Tablas que se parten entre páginas
+\usepackage[table]{xcolor}  % Colores de celdas
+
+\renewcommand{\figurename}{Figure}
+
+\captionsetup[figure]{
+    font=small,
+    labelfont=bf,
+    justification=centering,
+    labelsep=period,
+    skip=6pt
+}
+
+% --- Colores de la tabla M[A, a] ---
+\definecolor{celdaazul}{HTML}{DCE6F5}      % Producciones por FIRST
+\definecolor{celdaamarilla}{HTML}{FFF2CC}  % Producciones ε por FOLLOW
+\newcommand{\fa}[1]{\cellcolor{celdaazul}#1}
+\newcommand{\fo}[1]{\cellcolor{celdaamarilla}\textbf{#1}}
+
+% --- Configuración del Índice (TOC) ---
+\setcounter{secnumdepth}{0} % Sin numeración de títulos en el texto
+
+% --- Altura de los logos ---
+\newcommand{\alturaUNAM}{3.5cm}
+\newcommand{\alturaFI}{4.2cm}
+
+% --- Estilo de tablas ---
+\newcommand{\cod}[1]{\texttt{#1}} % Texto en monoespaciado
+\newcommand{\anchotabla}{0.9\textwidth} % Ancho común de las tablas
+
+% --- Estilo de la nota de tabla ---
+\captionsetup[table]{
+    labelsep=period,   % "Tabla 1." en lugar de "Tabla 1:"
+    justification=centering,
+    singlelinecheck=false,
+    font=small,
+    position=below,
+    skip=4pt           % Espacio entre la tabla y su nota
+}
+
+\setlength{\intextsep}{6pt} % Espacio arriba/abajo de cada tabla
+
+% --- Nombre del índice (el documento está en español: Tabla / Figura) ---
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}}
+
+% --- Macros extra para la gramática y los listados ---
+\newcommand{\k}[1]{\texttt{#1}}            % terminal / token
+\newcommand{\e}{$\varepsilon$}             % epsilon
+\newcommand{\ar}{&$\rightarrow$&}          % flecha de producción (tablas de 4 columnas)
+\newcommand{\bs}{\textbackslash{}}         % barra invertida
+\lstset{
+    basicstyle=\ttfamily\small,
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false
+}
+
+\setlength{\parskip}{8pt}    % Espacio entre párrafos
+\setlength{\parindent}{0pt}  % Sin sangría al inicio
+% --- Separación vertical de las imágenes ---
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{8pt}
+
+\begin{document}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}}
+
+\begin{titlepage}
+    \centering
+
+    % --- LOGOS AT THE TOP ---
+    \begin{minipage}[c]{0.35\textwidth}
+        \centering
+        \includegraphics[height=\alturaUNAM]{Escudo-UNAM-escalable.svg.png} % UNAM Logo
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{0.35\textwidth}
+        \centering
+        \includegraphics[height=\alturaFI]{EscudoFIVectorizadoNegro2008PPNGx5.png} % FI Logo
+    \end{minipage}
+
+    \vspace{1cm}
+
+    % --- UNIVERSITY HEADER BELOW LOGOS ---
+    {\Large \textbf{UNIVERSIDAD NACIONAL AUTÓNOMA DE MÉXICO}}\\[0.3cm]
+    {\large \textbf{FACULTAD DE INGENIERÍA}}\\[0.3cm]
+
+    \vfill
+    \rule{\linewidth}{1.5pt}\\[0.6cm]
+
+    % --- TITLE & SUBTITLE ---
+    {\Large \textbf{COMPILADOR}}\\[0.4cm]
+    {\large \textbf{Proyecto Final: Compilador para un Subconjunto de C}}\\[0.4cm]
+
+    \rule{\linewidth}{1.5pt}
+    \vfill
+
+    % --- DETAILS & STUDENT INFO ---
+    \begin{flushleft}
+        \large
+        \textbf{Curso:} Compiladores\\[0.2cm]
+        \textbf{Grupo:} 05\\[0.2cm]
+        \textbf{Equipo:} 06\\[0.2cm]
+        \textbf{Semestre:} 2027-1\\[0.2cm]
+        \textbf{Repositorio:} unam.fi.compilers.g5.06\\[0.2cm]
+        \textbf{Profesor:} M.C. René Adrian Dávila Pérez\\[0.2cm]
+        \textbf{Integrantes:}\\[0.2cm]
+        \hspace*{2.8cm} Ambriz Cano Diego Emilio\\[0.2cm]
+        \hspace*{2.8cm} Casillas Juárez Camila\\[0.2cm]
+        \hspace*{2.8cm} Ferrer Cordero José Manuel\\[0.2cm]
+        \hspace*{2.8cm} González Casimiro Juan Carlos\\[0.2cm]
+        \hspace*{2.8cm} Vidrio López Mario Alexis\\[0.2cm]
+        \textbf{Fecha:} Ciudad de México, noviembre de 2026
+    \end{flushleft}
+
+    \vfill
+
+\end{titlepage}
+
+\newpage
+\pagenumbering{arabic} % Comienza la numeración de páginas en 1
+\tableofcontents
+\newpage
+
+% =====================================================================
+% CONTENIDO DEL DOCUMENTO
+% =====================================================================
+
+\section{Introducción}
+
+Un compilador convierte un programa escrito en un lenguaje de alto nivel en instrucciones que una máquina puede ejecutar. No traduce el texto palabra por palabra. Trabaja por fases: lee los caracteres y los agrupa en tokens, revisa que los tokens sigan la gramática del lenguaje, revisa que el programa tenga sentido (tipos, declaraciones, alcances), produce una representación intermedia, la mejora y al final produce código para una máquina objetivo.
+
+Este proyecto es la versión final del compilador que nuestro equipo construyó durante el curso. La primera entrega fue el Lexer Analyzer. La segunda fue el analizador sintáctico con una traducción dirigida por la sintaxis (Parser \& SDT) para declaraciones y expresiones aritméticas. En esta entrega se ampliaron ambas fases y se agregaron las restantes, así que el compilador ahora va de un archivo fuente \cod{.c} a la ejecución del programa:
+
+\begin{enumerate}
+    \item Análisis léxico con un autómata finito determinista (AFD) que sigue una tabla de transiciones
+    \item Análisis sintáctico con un parser predictivo LL(1)
+    \item Análisis semántico con una SDT L-atribuida que construye un árbol de sintaxis abstracta (AST) con tipos
+    \item generación de código intermedio (código de tres direcciones, TAC)
+    \item optimización del TAC independiente de la máquina
+    \item generación de código objeto para una máquina de pila
+    \item ejecución del código objeto en una máquina virtual
+\end{enumerate}
+
+El lenguaje aceptado es un subconjunto de C con los tipos \cod{int}, \cod{float}, \cod{double}, \cod{char}, \cod{bool} y \cod{void}, arreglos de una y dos dimensiones, funciones con parámetros y recursión, \cod{if}, \cod{while}, \cod{for}, \cod{switch}, \cod{break}, \cod{continue}, \cod{return}, \cod{print} y \cod{printf}.
+
+
+\textbf{Objetivo general.} Diseñar e implementar un compilador para un subconjunto de C que haga el análisis léxico, sintáctico y semántico, genere y optimice código intermedio, genere código objeto y lo ejecute, reportando cada error con su línea.
+
+\newpage
+
+\textbf{Objetivos específicos.}
+\begin{itemize}
+    \item Ampliar el analizador léxico de la primera entrega con los tokens necesarios para el control de flujo y \cod{switch}.
+    \item Diseñar una gramática LL(1) para el lenguaje, verificarla con FIRST y FOLLOW y construir su tabla de análisis sin conflictos.
+    \item Implementar una SDT que construya el AST y revise tipos, declaraciones, alcances, llamadas a funciones y el contexto de \cod{break}, \cod{continue} y \cod{return}.
+    \item Generar código de tres direcciones, optimizarlo y traducirlo a código de una máquina de pila.
+    \item Ejecutar el código objeto en una máquina virtual que detecte errores en tiempo de ejecución.
+    \item Ofrecer una interfaz de terminal que lea un archivo de código fuente y muestre el resultado de cada fase.
+\end{itemize}
+
+% =====================================================================
+\section{Marco Teórico}
+\subsection{Compiladores}
+Un compilador es un programa que lee un programa en un lenguaje fuente y lo traduce a un programa equivalente en un lenguaje objetivo. El proceso tiene dos partes [1]. La parte de \textbf{análisis} divide el programa fuente en piezas, les impone una estructura gramatical y revisa que el programa sea correcto. Termina con una representación intermedia y la tabla de símbolos. La parte de \textbf{síntesis} toma esa representación y construye el programa objetivo. El análisis abarca las fases léxica, sintáctica y semántica. La síntesis abarca la generación de código intermedio, la optimización y la generación de código objetivo.
+
+\subsection{Análisis Léxico}
+El analizador léxico lee los caracteres del programa fuente y los agrupa en \textbf{lexemas}. Por cada lexema produce un \textbf{token}, un par con el nombre del token (su clase) y un atributo, como el lexema mismo o una entrada en la tabla de símbolos. Los patrones de los tokens se describen con expresiones regulares. Una expresión regular se puede convertir en un autómata finito no determinista (AFN) con la construcción de Thompson, y el AFN en uno determinista (AFD) con la construcción de subconjuntos. El AFD se guarda como una tabla de transiciones y el escáner la sigue carácter por carácter. Cuando hay varios lexemas posibles, el escáner se queda con el más largo (coincidencia más larga) y, si dos patrones coinciden con el mismo lexema, gana el que aparece primero [1].
+
+\subsection{Gramáticas Libres de Contexto}
+La sintaxis de un lenguaje de programación se describe con una gramática libre de contexto $G = (N, T, P, S)$, donde $N$ es el conjunto de no terminales, $T$ el conjunto de terminales (los tokens), $P$ el conjunto de producciones $A \rightarrow \alpha$ y $S$ el símbolo inicial. Una \textbf{derivación} reemplaza un no terminal por el cuerpo de una de sus producciones. Un \textbf{árbol sintáctico} muestra una derivación como árbol: la raíz es $S$, los nodos internos son no terminales y las hojas, leídas de izquierda a derecha, son la entrada. Una gramática es \textbf{ambigua} si alguna cadena tiene dos árboles sintácticos distintos [1].
+
+\subsection{Análisis Sintáctico}
+El Parser recibe los tokens del léxico y revisa que la gramática los pueda generar. Si es así, construye el árbol sintáctico. Si no, reporta un error sintáctico con la posición donde la entrada dejó de ser un prefijo válido de un programa.
+
+\subsection{Métodos de Análisis}
+Los métodos \textbf{descendentes} construyen el árbol de la raíz a las hojas, siguiendo una derivación por la izquierda. Un parser descendente predictivo elige cada producción viendo solo el siguiente token (el símbolo de preanálisis), sin retroceso. Para esto la gramática no debe ser ambigua, no debe tener recursión por la izquierda y debe estar factorizada por la izquierda. La recursión por la izquierda $A \rightarrow A\alpha \mid \beta$ se elimina con $A \rightarrow \beta A'$, $A' \rightarrow \alpha A' \mid \varepsilon$, y los prefijos comunes $A \rightarrow \alpha\beta_1 \mid \alpha\beta_2$ se factorizan como $A \rightarrow \alpha A'$, $A' \rightarrow \beta_1 \mid \beta_2$. Las gramáticas que permiten este tipo de parser con un token de preanálisis se llaman \textbf{LL(1)}: la entrada se lee de izquierda a derecha (\textbf{L}eft), el parser construye una derivación por la izquierda (\textbf{L}eftmost) y usa 1 símbolo de preanálisis.
+
+Los métodos \textbf{ascendentes} construyen el árbol de las hojas a la raíz con operaciones de desplazamiento y reducción (LR, SLR, LALR y LR canónico). Aceptan más gramáticas, incluida la recursión por la izquierda, pero sus tablas salen de un autómata de elementos LR que es mucho más grande [1].
+
+\subsection{Conjuntos FIRST y FOLLOW}
+$\mathrm{FIRST}(\alpha)$ es el conjunto de terminales con los que puede empezar una cadena derivada de $\alpha$, más $\varepsilon$ si $\alpha$ puede derivar la cadena vacía. $\mathrm{FOLLOW}(A)$ es el conjunto de terminales que pueden aparecer justo después de $A$ en alguna forma sentencial. Las reglas vistas en clase son:
+
+\begin{itemize}
+    \item FIRST de un terminal es el terminal mismo. Si $X \rightarrow \varepsilon$, entonces $\varepsilon \in \mathrm{FIRST}(X)$. Si $X \rightarrow Y_1 Y_2 \ldots Y_k$, se agrega $\mathrm{FIRST}(Y_1) \setminus \{\varepsilon\}$, y se agrega el siguiente $Y_i$ mientras los anteriores puedan derivar $\varepsilon$.
+    \item $\texttt{\$} \in \mathrm{FOLLOW}(S)$. Un terminal que sigue a $A$ entra en $\mathrm{FOLLOW}(A)$. Si a $A$ le sigue $B$, $\mathrm{FIRST}(B) \setminus \{\varepsilon\}$ entra en $\mathrm{FOLLOW}(A)$. Si $A$ está al final de un cuerpo, o lo que le sigue puede derivar $\varepsilon$, el FOLLOW de la cabeza entra en $\mathrm{FOLLOW}(A)$.
+\end{itemize}
+
+Los dos conjuntos se calculan con un punto fijo: las reglas se aplican a cada producción hasta que ningún conjunto cambia.
+
+\subsection{Tabla de Análisis LL(1) y Parser Predictivo}
+La tabla $M[A, a]$ tiene un renglón por no terminal y una columna por terminal. Por cada producción $A \rightarrow \alpha$, la producción se coloca en $M[A, a]$ para cada $a \in \mathrm{FIRST}(\alpha)$ y, si $\alpha$ puede derivar $\varepsilon$, en $M[A, b]$ para cada $b \in \mathrm{FOLLOW}(A)$. La gramática es LL(1) exactamente cuando ninguna celda recibe dos producciones.
+
+El parser predictivo no recursivo tiene un búfer de entrada, una pila que empieza con $\texttt{\$}\,S$, la tabla y una salida. En cada paso compara el tope de la pila $X$ con el token actual $a$. Si $X = a = \texttt{\$}$ acepta. Si $X$ es un terminal igual a $a$, saca $X$ y avanza (\textit{match}). Si $X$ es un no terminal y $M[X, a]$ tiene $X \rightarrow Y_1 \ldots Y_k$, saca $X$ y mete $Y_k \ldots Y_1$. Cualquier otro caso es un error sintáctico [1].
+
+\subsection{Traducción Dirigida por la Sintaxis}
+Una traducción dirigida por la sintaxis asocia \textbf{atributos} a los símbolos de la gramática y \textbf{reglas semánticas} a las producciones. Un atributo \textbf{sintetizado} de un nodo se calcula a partir de sus hijos. Un atributo \textbf{heredado} se calcula a partir de su padre o de sus hermanos. Una definición es \textbf{L-atribuida} cuando cada atributo heredado depende solo del padre y de los hermanos que están a su izquierda. Una definición así se puede evaluar con un solo recorrido en profundidad, de izquierda a derecha, del árbol sintáctico, que es el orden en que lo construye un parser descendente. Las reglas pueden construir árboles, revisar tipos, llenar la tabla de símbolos y reportar errores semánticos [1].
+
+\subsection{Árbol de Sintaxis Abstracta}
+Un árbol de sintaxis abstracta conserva solo la estructura que importa para el significado del programa. Desaparecen la puntuación, los paréntesis y los no terminales auxiliares que se agregaron para que la gramática fuera LL(1). Cada nodo es una operación o una construcción (una declaración, un \cod{if}, un operador binario) y sus hijos son sus operandos o partes.
+
+\subsection{Tabla de Símbolos y Alcances}
+La tabla de símbolos guarda lo que el compilador sabe de cada nombre: su clase, tipo, tamaño, dirección y la línea donde se declaró. Un lenguaje con bloques tiene alcances anidados. Una implementación común es una pila de tablas: al entrar a un bloque se mete una tabla nueva, al salir se saca, y una búsqueda va de la tabla más interna a la global. Una declaración en un alcance interno oculta un nombre de un alcance externo.
+
+\subsection{Verificación de Tipos}
+La verificación de tipos revisa que cada operación reciba operandos de un tipo válido y calcula el tipo de cada expresión. Cuando se encuentran dos tipos numéricos, el más angosto se convierte al más amplio (\cod{int} $\rightarrow$ \cod{float} $\rightarrow$ \cod{double}). Estas conversiones implícitas se hacen explícitas en el árbol para que el generador de código las pueda emitir. Una conversión que puede perder información, como de \cod{float} a \cod{int}, se rechaza.
+
+\subsection{Generación de Código Intermedio}
+El código de tres direcciones (TAC) es una secuencia de instrucciones con a lo más un operador del lado derecho, como \cod{t1 = a + b}, \cod{if t1 goto L2} o \cod{x = a[i]}. Los valores intermedios se guardan en temporales (\cod{t1}, \cod{t2}, \ldots) y el control de flujo usa etiquetas y saltos. El TAC se puede guardar como cuádruplos (operador, argumento 1, argumento 2, resultado). Las expresiones booleanas con \cod{\&\&} y \cod{||} se traducen con saltos para que el segundo operando se evalúe solo cuando hace falta (evaluación en cortocircuito) [1].
+
+\subsection{Optimización de Código}
+La optimización mejora el código intermedio sin cambiar lo que hace el programa. Las optimizaciones locales trabajan dentro de un \textbf{bloque básico}, una secuencia de instrucciones con una sola entrada y una sola salida. Las técnicas comunes son el plegado de constantes, la propagación de constantes y de copias, la simplificación algebraica (\cod{x + 0} $\rightarrow$ \cod{x}), la eliminación de código muerto (instrucciones cuyo resultado nunca se usa o que nunca se pueden ejecutar) y la optimización de saltos.
+
+\subsection{Generación de Código Objeto}
+La última fase traduce el código intermedio a instrucciones de la máquina objetivo: ensamblador, código máquina o bytecode. Decide dónde vive cada valor (registros, pila, memoria), cómo se llama a una función y cómo se regresa de ella, y qué instrucción implementa cada operación. Una \textbf{máquina de pila} guarda sus operandos en una pila: \cod{PUSH} y \cod{LOAD} meten valores, una operación como \cod{ADD} saca dos valores y mete el resultado, y \cod{STORE} saca un valor y lo guarda en memoria. Este modelo lo usan la máquina virtual de Java y el bytecode de Python.
+
+\subsection{Ejecución}
+Un compilador nativo entrega su código objeto a un enlazador, que lo une con bibliotecas y produce un ejecutable para el procesador. En este proyecto el código objeto se ejecuta en una \textbf{máquina virtual}: un programa que lee una por una las instrucciones de la máquina de pila y las realiza, con su propia memoria para las variables globales, un registro de activación por cada llamada a función y una pila de operandos.
+
+% =====================================================================
+\section{Desarrollo}
+
+\subsection{Arquitectura}
+El compilador conserva la organización Modelo-Vista-Controlador de las entregas anteriores. El \textbf{modelo} tiene un módulo por fase y no imprime nada. El \textbf{controlador} ejecuta las fases en orden y junta sus resultados. La \textbf{vista} tiene la interfaz de terminal, la interfaz gráfica y las funciones que convierten cada resultado en texto.
+
+% FIGURA 1: Fases del compilador y lo que cada una pasa a la siguiente.
+\begin{figure}[H]
+    \centering
+
+    \makebox[\textwidth][c]{
+        \includegraphics[
+            width=\dimexpr\paperwidth-2cm\relax,
+            height=0.75\textheight,
+            keepaspectratio
+        ]{images/Imagen1.jpg}
+    }
+
+    \caption{Fases del compilador.}
+    \label{fig:nombre_imagen}
+\end{figure}
+
+% FIGURA 2: Módulos del compilador. Se reutilizan el léxico y el parser LL(1) de las entregas anteriores.
+
+\begin{figure}[H]
+    \centering
+
+    \makebox[\textwidth][c]{
+        \includegraphics[
+            width=\dimexpr\paperwidth-2cm\relax,
+            height=0.75\textheight,
+            keepaspectratio
+        ]{images/Imagen2.jpg}
+    }
+
+    \caption{Módulos del compilador..}
+    \label{fig:2}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.38\textwidth} p{0.08\textwidth} p{0.36\textwidth}}
+\toprule
+\textbf{Módulo} & \textbf{Fase} & \textbf{Qué hace} \\
+\midrule
+\cod{src/lexer/} & 1 & AFD con 25 estados y 18 clases de caracteres, tabla de símbolos de identificadores, errores léxicos \\[3pt]
+\cod{compiler/model/token\_adapter.py} & 1 $\rightarrow$ 2 & convierte los tokens en terminales de la gramática \\[3pt]
+\cod{parser/model/grammar.py}, \cod{ll1\_table.py}, \cod{ll1\_parser.py} & 2 & gramática, FIRST y FOLLOW, tabla LL(1) y parser predictivo (de la entrega Parser \& SDT) \\[3pt]
+\cod{compiler/data/grammar.txt} & 2 & las 118 producciones de la gramática final \\[3pt]
+\cod{compiler/model/sdt.py} & 3 & traducción L-atribuida: AST con tipos y revisiones semánticas \\[3pt]
+\cod{symbols.py}, \cod{type\_rules.py}, \cod{syntax\_tree.py} & 3 & pila de alcances y tabla de funciones, reglas de tipos, nodos del AST y exportación DOT \\[3pt]
+\cod{compiler/model/tac.py} & 4 & generador de código de tres direcciones \\[3pt]
+\cod{compiler/model/optimizer.py} & 5 & optimizaciones sobre el TAC \\[3pt]
+\cod{compiler/model/codegen.py} & 6 & generador de código para la máquina de pila \\[3pt]
+\cod{compiler/model/vm.py} & 7 & máquina virtual \\[3pt]
+\cod{compiler/controller/compiler\_controller.py} & todas & ejecuta las fases y se detiene en la primera fase con errores \\[3pt]
+\cod{compile.py}, \cod{compiler/view/} & --- & interfaz de terminal y texto de cada resultado \\
+\bottomrule
+\end{tabular}
+\caption{Módulos del compilador, la fase de cada uno y lo que hace.}
+\end{table}
+
+El controlador solo ejecuta una fase cuando las anteriores terminaron sin errores. Un error léxico detiene la compilación antes del parser, un error sintáctico la detiene antes de la SDT, y así sucesivamente. El resultado de una compilación es un objeto con los tokens, el árbol sintáctico, el AST, las tablas, las tres versiones del código, la salida del programa y el estado de cada fase.
+
+\subsection{Lenguaje y Gramática}
+La gramática propuesta en la segunda entrega del compilador tenía 27 producciones para declaraciones y expresiones, en esta entrega final se amplió a todo el lenguaje, además, conserva las mismas ideas: las declaraciones empiezan con un tipo y están factorizadas por la izquierda, y cada nivel de precedencia de operadores tiene su propio par de no terminales $X \rightarrow Y\,X'$ y $X' \rightarrow \mathit{op}\;Y\,X' \mid \varepsilon$. El resultado tiene \textbf{118 producciones, 52 no terminales y 44 terminales}. Se guarda en \cod{src/compiler/data/grammar.txt}, una producción por línea, y el programa la carga desde ahí.
+
+La gramática completa se muestra a continuación. El número de cada producción es su línea en el archivo y es el número que se usa en la tabla LL(1) (Apéndice B).
+
+\begin{longtable}{r r c l}
+\toprule
+\textbf{Núm.} & \multicolumn{3}{l}{\textbf{Producción}} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Núm.} & \multicolumn{3}{l}{\textbf{Producción}} \\
+\midrule
+\endhead
+1 & Program \ar ExtList \\
+2 & ExtList \ar External ExtList \\
+3 & ExtList \ar \e \\
+4 & External \ar \k{type} \k{id} ExtRest \\
+5 & ExtRest \ar \k{(} Params \k{)} Block \\
+6 & ExtRest \ar DeclRest \k{;} \\
+7 & Params \ar Param ParamMore \\
+8 & Params \ar \e \\
+9 & ParamMore \ar \k{,} Param ParamMore \\
+10 & ParamMore \ar \e \\
+11 & Param \ar \k{type} ParamName \\
+12 & ParamName \ar \k{id} \\
+13 & ParamName \ar \e \\
+14 & DeclRest \ar Dims Init DeclMore \\
+15 & DeclMore \ar \k{,} \k{id} Dims Init DeclMore \\
+16 & DeclMore \ar \e \\
+17 & Dims \ar \k{[} \k{num} \k{]} Dim2 \\
+18 & Dims \ar \e \\
+19 & Dim2 \ar \k{[} \k{num} \k{]} \\
+20 & Dim2 \ar \e \\
+21 & Init \ar \k{=} InitVal \\
+22 & Init \ar \e \\
+23 & InitVal \ar Expr \\
+24 & InitVal \ar \k{\{} InitList \k{\}} \\
+25 & InitList \ar InitItem InitMore \\
+26 & InitMore \ar \k{,} InitItem InitMore \\
+27 & InitMore \ar \e \\
+28 & InitItem \ar Expr \\
+29 & InitItem \ar \k{\{} ExprList \k{\}} \\
+30 & ExprList \ar Expr ExprMore \\
+31 & ExprMore \ar \k{,} Expr ExprMore \\
+32 & ExprMore \ar \e \\
+33 & Block \ar \k{\{} StmtList \k{\}} \\
+34 & StmtList \ar Stmt StmtList \\
+35 & StmtList \ar \e \\
+36 & Stmt \ar \k{type} \k{id} DeclRest \k{;} \\
+37 & Stmt \ar \k{id} IdStmt \k{;} \\
+38 & Stmt \ar IfStmt \\
+39 & Stmt \ar \k{while} \k{(} Expr \k{)} Block \\
+40 & Stmt \ar \k{for} \k{(} ForInit \k{;} ForCond \k{;} ForUpdate \k{)} Block \\
+41 & Stmt \ar \k{switch} \k{(} Expr \k{)} \k{\{} CaseList DefaultPart \k{\}} \\
+42 & Stmt \ar \k{break} \k{;} \\
+43 & Stmt \ar \k{continue} \k{;} \\
+44 & Stmt \ar \k{return} RetVal \k{;} \\
+45 & Stmt \ar \k{print} \k{(} Expr \k{)} \k{;} \\
+46 & Stmt \ar \k{printf} \k{(} \k{str} PrintArgs \k{)} \k{;} \\
+47 & Stmt \ar Block \\
+48 & IdStmt \ar \k{=} Expr \\
+49 & IdStmt \ar \k{[} Expr \k{]} Index2 \k{=} Expr \\
+50 & IdStmt \ar \k{(} Args \k{)} \\
+51 & Index2 \ar \k{[} Expr \k{]} \\
+52 & Index2 \ar \e \\
+53 & IfStmt \ar \k{if} \k{(} Expr \k{)} Block ElsePart \\
+54 & ElsePart \ar \k{else} ElseBody \\
+55 & ElsePart \ar \e \\
+56 & ElseBody \ar Block \\
+57 & ElseBody \ar IfStmt \\
+58 & ForInit \ar \k{type} \k{id} \k{=} Expr \\
+59 & ForInit \ar \k{id} \k{=} Expr \\
+60 & ForInit \ar \e \\
+61 & ForCond \ar Expr \\
+62 & ForCond \ar \e \\
+63 & ForUpdate \ar \k{id} \k{=} Expr \\
+64 & ForUpdate \ar \e \\
+65 & CaseList \ar \k{case} CaseConst \k{:} StmtList CaseList \\
+66 & CaseList \ar \e \\
+67 & CaseConst \ar \k{num} \\
+68 & CaseConst \ar \k{chr} \\
+69 & CaseConst \ar \k{true} \\
+70 & CaseConst \ar \k{false} \\
+71 & DefaultPart \ar \k{default} \k{:} StmtList \\
+72 & DefaultPart \ar \e \\
+73 & RetVal \ar Expr \\
+74 & RetVal \ar \e \\
+75 & PrintArgs \ar \k{,} Expr PrintArgs \\
+76 & PrintArgs \ar \e \\
+77 & Args \ar Expr ExprMore \\
+78 & Args \ar \e \\
+79 & Expr \ar And Or$'$ AssignTail \\
+80 & AssignTail \ar \k{=} Expr \\
+81 & AssignTail \ar \e \\
+82 & Or$'$ \ar \k{||} And Or$'$ \\
+83 & Or$'$ \ar \e \\
+84 & And \ar Eq And$'$ \\
+85 & And$'$ \ar \k{\&\&} Eq And$'$ \\
+86 & And$'$ \ar \e \\
+87 & Eq \ar Rel Eq$'$ \\
+88 & Eq$'$ \ar \k{==} Rel Eq$'$ \\
+89 & Eq$'$ \ar \k{!=} Rel Eq$'$ \\
+90 & Eq$'$ \ar \e \\
+91 & Rel \ar Add Rel$'$ \\
+92 & Rel$'$ \ar \k{<} Add Rel$'$ \\
+93 & Rel$'$ \ar \k{<=} Add Rel$'$ \\
+94 & Rel$'$ \ar \k{>} Add Rel$'$ \\
+95 & Rel$'$ \ar \k{>=} Add Rel$'$ \\
+96 & Rel$'$ \ar \e \\
+97 & Add \ar Mul Add$'$ \\
+98 & Add$'$ \ar \k{+} Mul Add$'$ \\
+99 & Add$'$ \ar \k{-} Mul Add$'$ \\
+100 & Add$'$ \ar \e \\
+101 & Mul \ar Unary Mul$'$ \\
+102 & Mul$'$ \ar \k{*} Unary Mul$'$ \\
+103 & Mul$'$ \ar \k{/} Unary Mul$'$ \\
+104 & Mul$'$ \ar \k{\%} Unary Mul$'$ \\
+105 & Mul$'$ \ar \e \\
+106 & Unary \ar \k{-} Unary \\
+107 & Unary \ar \k{!} Unary \\
+108 & Unary \ar Primary \\
+109 & Primary \ar \k{(} Expr \k{)} \\
+110 & Primary \ar \k{id} IdExpr \\
+111 & Primary \ar \k{num} \\
+112 & Primary \ar \k{real} \\
+113 & Primary \ar \k{chr} \\
+114 & Primary \ar \k{true} \\
+115 & Primary \ar \k{false} \\
+116 & IdExpr \ar \k{[} Expr \k{]} Index2 \\
+117 & IdExpr \ar \k{(} Args \k{)} \\
+118 & IdExpr \ar \e \\
+\bottomrule
+\caption{Gramática LL(1) completa del lenguaje (118 producciones).}\\
+\end{longtable}
+
+\subsection{Fase 1: Análisis Léxico}
+
+\subsubsection{Catálogo de Tokens}
+El léxico de la primera entrega reconocía 45 tipos de token en las 7 clases vistas en clase (palabra reservada, identificador, constante, literal, operador, puntuación y especial). En esta entrega final se agregaron 7 tipos: las palabras reservadas \cod{bool}, \cod{break}, \cod{continue}, \cod{switch}, \cod{case} y \cod{default}, y el signo de puntuación \cod{:} que usan \cod{case} y \cod{default}. El catálogo tiene ahora 52 tipos.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{r l l @{\hspace{1em}} r l l}
+\toprule
+\textbf{Núm.} & \textbf{Tipo} & \textbf{Clase} & \textbf{Núm.} & \textbf{Tipo} & \textbf{Clase} \\
+\midrule
+1 & \cod{INT} & palabra reservada & 27 & \cod{NEQ} & operador \\
+2 & \cod{FLOAT} & palabra reservada & 28 & \cod{LT} & operador \\
+3 & \cod{CHAR} & palabra reservada & 29 & \cod{LE} & operador \\
+4 & \cod{DOUBLE} & palabra reservada & 30 & \cod{GT} & operador \\
+5 & \cod{VOID} & palabra reservada & 31 & \cod{GE} & operador \\
+6 & \cod{RETURN} & palabra reservada & 32 & \cod{AMP} & operador \\
+7 & \cod{IF} & palabra reservada & 33 & \cod{AND} & operador \\
+8 & \cod{ELSE} & palabra reservada & 34 & \cod{BAR} & operador \\
+9 & \cod{WHILE} & palabra reservada & 35 & \cod{OR} & operador \\
+10 & \cod{FOR} & palabra reservada & 36 & \cod{LPAREN} & puntuación \\
+11 & \cod{PRINT} & palabra reservada & 37 & \cod{RPAREN} & puntuación \\
+12 & \cod{ID} & identificador & 38 & \cod{LBRACE} & puntuación \\
+13 & \cod{INT\_CONST} & constante & 39 & \cod{RBRACE} & puntuación \\
+14 & \cod{FLOAT\_CONST} & constante & 40 & \cod{LBRACKET} & puntuación \\
+15 & \cod{CHAR\_CONST} & constante & 41 & \cod{RBRACKET} & puntuación \\
+16 & \cod{TRUE} & constante & 42 & \cod{SEMI} & puntuación \\
+17 & \cod{FALSE} & constante & 43 & \cod{COMMA} & puntuación \\
+18 & \cod{STRING} & literal & 44 & \cod{HASH} & especial \\
+19 & \cod{PLUS} & operador & 45 & \cod{DOT} & especial \\
+20 & \cod{MINUS} & operador & 46 & \cod{BOOL} & palabra reservada \\
+21 & \cod{STAR} & operador & 47 & \cod{BREAK} & palabra reservada \\
+22 & \cod{SLASH} & operador & 48 & \cod{CONTINUE} & palabra reservada \\
+23 & \cod{PERCENT} & operador & 49 & \cod{SWITCH} & palabra reservada \\
+24 & \cod{ASSIGN} & operador & 50 & \cod{CASE} & palabra reservada \\
+25 & \cod{EQ} & operador & 51 & \cod{DEFAULT} & palabra reservada \\
+26 & \cod{NOT} & operador & 52 & \cod{COLON} & puntuación \\
+\bottomrule
+\end{tabular}
+\caption{Catálogo de tokens del léxico (52 tipos).}
+\end{table}
+
+\subsubsection{AFD y Algoritmo de Escaneo}
+En la primera entrega los patrones de los tokens se escribieron como expresiones regulares, se convirtieron a un AFN con la construcción de Thompson y a un AFD con la construcción de subconjuntos. El AFD tiene 25 estados y su tabla de transiciones (\cod{src/lexer/data/transition\_table.csv}) tiene una columna por clase de caracteres (18 clases, como letra, dígito, comilla u operador). El escáner no usa expresiones regulares al ejecutarse: sigue la tabla.
+
+Para cada token el escáner empieza en q0, sigue las transiciones mientras existan y recuerda el último estado final que visitó. Cuando el autómata se atora, corta el lexema en ese último estado final (coincidencia más larga con retroceso). El estado final de un identificador se compara con la tabla de palabras reservadas, así \cod{while} se vuelve palabra reservada y \cod{whilex} identificador. Los espacios y comentarios llegan a estados finales que se descartan. Si no se llegó a ningún estado final, el escáner reporta un error léxico con su línea y columna y salta el carácter (modo pánico), así que una sola ejecución reporta todos los errores léxicos del archivo. Cada identificador se registra en la tabla de símbolos del léxico con las líneas donde aparece.
+
+\subsubsection{Actualizaciones para Final Project}
+Las nuevas palabras reservadas no requirieron cambios en el AFD: un identificador ya termina en un estado final, y la tabla de palabras reservadas decide si es una palabra reservada. Los dos puntos se agregaron a la clase de signos de puntuación simples, que ya tenía un estado final. El nombre \cod{printf} sigue siendo un identificador, como en la primera entrega, y el adaptador entre el léxico y el parser le da su propio terminal. No se agregaron los operadores \cod{++}, \cod{--} y \cod{+=}, porque las clases de caracteres del AFD agrupan \cod{+}, \cod{-} y \cod{\%} y separarlas cambiaría toda la tabla. El lenguaje usa \cod{i = i + 1} en su lugar.
+
+\subsection{Fase 2: Análisis Sintáctico}
+
+\subsubsection{Diseño de la Gramática y Precedencia de Operadores}
+La gramática se diseñó para ser LL(1) desde el inicio, con las transformaciones vistas en clase:
+
+\begin{itemize}
+    \item \textbf{Asignación como expresión.} El ejemplo de lectura del enunciado es \cod{return a = a+1;}. Para aceptarlo, una expresión termina con $\mathrm{AssignTail} \rightarrow \texttt{=}\ \mathrm{Expr} \mid \varepsilon$ ($\mathrm{Expr} \rightarrow \mathrm{And}\ \mathrm{Or}'\ \mathrm{AssignTail}$). El lado izquierdo se analiza como una expresión normal y la SDT revisa que sea una variable o un elemento de arreglo. Como \cod{=} no está en $\mathrm{FOLLOW}(\mathrm{Expr})$, la nueva producción no crea conflictos, y \cod{a = b = 0} se agrupa a la derecha como en C.
+    \item \textbf{Precedencia por niveles.} Una expresión pasa por $\mathrm{Expr} \rightarrow \mathrm{And}\ \mathrm{Or}'\ \mathrm{AssignTail}$, $\mathrm{And} \rightarrow \mathrm{Eq}\ \mathrm{And}'$, $\mathrm{Eq} \rightarrow \mathrm{Rel}\ \mathrm{Eq}'$, $\mathrm{Rel} \rightarrow \mathrm{Add}\ \mathrm{Rel}'$, $\mathrm{Add} \rightarrow \mathrm{Mul}\ \mathrm{Add}'$, $\mathrm{Mul} \rightarrow \mathrm{Unary}\ \mathrm{Mul}'$ y $\mathrm{Unary} \rightarrow \texttt{-}\ \mathrm{Unary} \mid \texttt{!}\ \mathrm{Unary} \mid \mathrm{Primary}$. Cada nivel solo se refiere al siguiente, así que en el árbol de \cod{a + b * c} el producto queda debajo de la suma. Los no terminales primados vienen de eliminar la recursión por la izquierda: $\mathrm{Add} \rightarrow \mathrm{Add}\ \texttt{+}\ \mathrm{Mul} \mid \mathrm{Mul}$ se convirtió en $\mathrm{Add} \rightarrow \mathrm{Mul}\ \mathrm{Add}'$ y $\mathrm{Add}' \rightarrow \texttt{+}\ \mathrm{Mul}\ \mathrm{Add}' \mid \varepsilon$.
+    \item \textbf{Factorización del programa.} Una variable global y una función empiezan con \cod{type id}. Se factorizaron como $\mathrm{External} \rightarrow \texttt{type}\ \texttt{id}\ \mathrm{ExtRest}$ con $\mathrm{ExtRest} \rightarrow \texttt{(}\ \mathrm{Params}\ \texttt{)}\ \mathrm{Block} \mid \mathrm{DeclRest}\ \texttt{;}$.
+    \item \textbf{Factorización de las sentencias que empiezan con un identificador.} Una asignación, una asignación a arreglo y una llamada empiezan con \cod{id}. Se factorizaron como $\mathrm{Stmt} \rightarrow \texttt{id}\ \mathrm{IdStmt}\ \texttt{;}$ con $\mathrm{IdStmt} \rightarrow \texttt{=}\ \mathrm{Expr} \mid \texttt{[}\ \mathrm{Expr}\ \texttt{]}\ \mathrm{Index2}\ \texttt{=}\ \mathrm{Expr} \mid \texttt{(}\ \mathrm{Args}\ \texttt{)}$. La misma idea se usa dentro de las expresiones con $\mathrm{Primary} \rightarrow \texttt{id}\ \mathrm{IdExpr}$.
+    \item \textbf{Sin else colgante.} En C, \cod{if (a) if (b) x; else y;} es ambiguo. Aquí los cuerpos de \cod{if}, \cod{else}, \cod{while} y \cod{for} siempre son bloques, y \cod{else if} se escribe con $\mathrm{ElseBody} \rightarrow \mathrm{Block} \mid \mathrm{IfStmt}$. Así \cod{else} no está en $\mathrm{FOLLOW}(\mathrm{ElsePart})$ y la tabla no tiene conflicto.
+\end{itemize}
+
+\subsubsection{Verificación LL(1)}
+El programa calcula FIRST y FOLLOW con el método de punto fijo y las reglas de clase (el Apéndice A tiene los conjuntos de los 52 no terminales). La tabla LL(1) se construye con las dos reglas de clase: cada producción va bajo el FIRST de su cuerpo, y una producción $\varepsilon$ va bajo el FOLLOW de su cabeza. La construcción lanza una excepción si una celda fuera a recibir dos producciones. Para esta gramática \textbf{se llenan 366 celdas y ninguna tiene dos producciones}, lo que prueba que la gramática es LL(1). El programa construye la tabla cada vez que inicia, así que un cambio que rompiera esta propiedad lo detendría de inmediato. La tabla también se guarda en \cod{src/compiler/data/ll1\_table.csv}.
+
+\subsubsection{Correspondencia entre Tokens y Terminales}
+Antes del análisis, cada token se convierte en un terminal de la gramática. Las palabras reservadas de tipo (\cod{int}, \cod{float}, \cod{double}, \cod{char}, \cod{bool}, \cod{void}) se vuelven el terminal \cod{type}, así una sola producción cubre todas las declaraciones y el tipo real viaja en el lexema. Los identificadores se vuelven \cod{id}, las constantes enteras, reales y de carácter se vuelven \cod{num}, \cod{real} y \cod{chr}, y las cadenas \cod{str}. El identificador \cod{printf} se vuelve el terminal \cod{printf}. Los demás tokens usan su lexema (\cod{while}, \cod{==}, \cod{;}). Un token que la gramática no usa, como \cod{\&} o \cod{\#}, conserva su lexema. No tiene columna en la tabla, así que el parser lo reporta como inesperado.
+
+\subsubsection{Parser Predictivo}
+El parser es el de la entrega Parser \& SDT, que funciona con cualquier archivo de gramática. Su pila guarda nodos del árbol sintáctico en lugar de símbolos simples. Cuando se expande un no terminal, se crean sus hijos y se meten en orden inverso, y cuando se hace \textit{match} con un terminal, el token (con su lexema y su línea) se guarda en su hoja. Así el árbol sintáctico está completo cuando el parser acepta. Con la opción de traza cada paso se registra como un renglón con la pila (tope a la derecha), la entrada restante y la acción, que es el formato de tabla usado en clase.
+
+\subsubsection{Errores Sintácticos}
+El parser se detiene en el primer error sintáctico. El mensaje indica lo que el parser esperaba: el terminal en el tope de la pila, o las columnas llenas del renglón del no terminal en el tope. Como la gramática es LL(1), el error se encuentra en el primer token que no puede continuar un programa válido. Un \cod{;} que falta al final de una línea solo se nota cuando el parser lee el primer token de la línea siguiente. En ese caso el parser revisa su pila: si, después de saltar los no terminales que pueden derivar $\varepsilon$, el siguiente símbolo que necesita es \cod{;}, reporta \cod{missing ';' after 'x'} en la línea del último token leído. Esta regla reemplazó a la de la entrega anterior, que solo revisaba si \cod{;} estaba entre los terminales esperados y culpaba al \cod{;} en casos como \cod{int x = (10}, donde el token que falta es \cod{)}.
+
+\subsection{Fase 3: Traducción Dirigida por la Sintaxis y AST}
+
+\subsubsection{Esquema de Traducción}
+La SDT es una definición L-atribuida que se evalúa con un recorrido en profundidad, de izquierda a derecha, del árbol sintáctico, el mismo enfoque de la entrega Parser \& SDT. Hay un método por no terminal. Un atributo heredado es un parámetro del método y un atributo sintetizado es su valor de retorno, que es un nodo del AST con su tipo. Por ejemplo, en $X' \rightarrow \mathit{op}\ Y\ X'_1$ el operando izquierdo llega como atributo heredado, el método construye el nodo \cod{izquierdo op Y} y lo pasa como atributo heredado de $X'_1$, y $X' \rightarrow \varepsilon$ regresa su atributo heredado como sintetizado. Así las producciones recursivas por la derecha vuelven a ser operaciones asociativas por la izquierda: \cod{a - b - c} se vuelve \cod{(a - b) - c}.
+
+La SDT también lleva el contexto que una gramática libre de contexto no puede expresar: la pila de alcances, la tabla de funciones, la función que se está compilando (para \cod{return}) y la profundidad de ciclos y sentencias \cod{switch} (para \cod{break} y \cod{continue}).
+
+\subsubsection{Nodos del AST}
+Cada nodo tiene una clase, un valor opcional (un nombre, un operador o una constante), sus hijos, su línea, su tipo e información extra, como el símbolo al que se refiere.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.28\textwidth} p{0.2\textwidth} p{0.34\textwidth}}
+\toprule
+\textbf{Clase} & \textbf{Valor} & \textbf{Hijos} \\
+\midrule
+\cod{Program} & --- & declaraciones globales y funciones \\[3pt]
+\cod{Function} & nombre & \cod{Params}, \cod{Block} (el tipo es el tipo de retorno) \\[3pt]
+\cod{VarDecl} / \cod{ArrayDecl} & nombre & valor inicial o \cod{InitList} (renglones para matrices) \\[3pt]
+\cod{Assign} / \cod{ArrayAssign} & nombre & valor, o índices y valor \\[3pt]
+\cod{If} / \cod{While} / \cod{For} & --- & condición y bloques (\cod{For}: inicialización, condición, actualización, cuerpo) \\[3pt]
+\cod{Switch} / \cod{Case} / \cod{Default} & valor del caso & expresión y brazos, sentencias de cada brazo \\[3pt]
+\cod{Return} / \cod{Break} / \cod{Continue} & --- & valor de retorno \\[3pt]
+\cod{Print} / \cod{Printf} & formato & valores \\[3pt]
+\cod{BinOp} / \cod{UnOp} & operador & operandos \\[3pt]
+\cod{Var} / \cod{Index} / \cod{Call} / \cod{Const} & nombre o valor & índices o argumentos \\[3pt]
+\cod{Cast} & tipo destino & la expresión convertida (conversiones implícitas) \\
+\bottomrule
+\end{tabular}
+\caption{Clases de nodos del AST, su valor y sus hijos.}
+\end{table}
+
+\subsubsection{Tabla de Símbolos con Alcances Anidados}
+La tabla de símbolos es una pila de diccionarios. Al entrar a una función o a un bloque se mete un diccionario y al salir se saca. El cuerpo de una función comparte el alcance de sus parámetros, como en C, y la variable declarada en la inicialización de un \cod{for} solo existe dentro de ese \cod{for}. Una búsqueda va del alcance más interno al global, así que una variable local puede ocultar a una global. Una declaración solo se compara con el alcance actual.
+
+Cada símbolo guarda su nombre, clase (variable, arreglo o parámetro), tipo, dimensiones, alcance, línea, tamaño y una dirección relativa. Las globales toman direcciones en el área global y las locales en el registro de activación de su función, con un desplazamiento que crece según el tamaño de cada declaración (4 bytes para \cod{int} y \cod{float}, 8 para \cod{double}, 1 para \cod{char} y \cod{bool}, multiplicado por el número de elementos en los arreglos). Cada símbolo también recibe un nombre único para el código intermedio. Si un nombre se declara otra vez en un alcance interno recibe un sufijo (\cod{x\_2}), y las globales y las locales nunca comparten nombre, así las fases siguientes no necesitan alcances.
+
+Una variable se agrega a la tabla después de analizar su valor inicial, así que en \cod{int x = x;} la \cod{x} de la derecha todavía no está declarada.
+
+\subsubsection{Tabla de Funciones}
+Una tabla aparte guarda cada función con su tipo de retorno, parámetros, línea y tamaño de su registro de activación. Una función se registra cuando se analiza su encabezado, antes de su cuerpo, para que se pueda llamar a sí misma. En cada llamada la SDT revisa el número de argumentos y el tipo de cada uno. Una función \cod{void} no se puede usar dentro de una expresión. Después del cuerpo, una función que no regresa \cod{void} debe tener al menos un \cod{return} con valor.
+
+\subsubsection{Sistema de Tipos}
+Los tipos numéricos son \cod{int}, \cod{float} y \cod{double}. \cod{char} y \cod{bool} no son aritméticos: un \cod{char} solo se puede comparar con otro \cod{char} o asignar a un \cod{char}, y un \cod{bool} sale de comparaciones y operadores lógicos. Las condiciones de \cod{if}, \cod{while} y \cod{for} aceptan \cod{bool} o un número, como en C. Un quinto tipo interno, \cod{error}, se le da a una expresión que ya falló, y las reglas no lo vuelven a reportar. En \cod{float f = undefined + 1;} solo aparece un error.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.22\textwidth} p{0.3\textwidth} p{0.3\textwidth}}
+\toprule
+\textbf{Operación} & \textbf{Operandos válidos} & \textbf{Resultado} \\
+\midrule
+\cod{+} \cod{-} \cod{*} \cod{/} & dos números & el más amplio de los dos: \cod{int} $<$ \cod{float} $<$ \cod{double} \\[3pt]
+\cod{\%} & dos \cod{int} & \cod{int} \\[3pt]
+\cod{<} \cod{<=} \cod{>} \cod{>=} & dos números o dos \cod{char} & \cod{bool} \\[3pt]
+\cod{==} \cod{!=} & dos números, dos \cod{char} o dos \cod{bool} & \cod{bool} \\[3pt]
+\cod{\&\&} \cod{||} \cod{!} & \cod{bool} o números & \cod{bool} \\[3pt]
+\cod{-} unario & un número & el mismo tipo \\[3pt]
+asignación, inicialización, argumento, retorno & el mismo tipo o una conversión de ampliación (\cod{int} $\rightarrow$ \cod{float} $\rightarrow$ \cod{double}) & --- \\
+\bottomrule
+\end{tabular}
+\caption{Reglas de tipos de los operadores.}
+\end{table}
+
+Cuando una conversión está permitida, la SDT inserta un nodo \cod{Cast} en el AST. Por ejemplo, en \cod{float f = 1 + 2;} la suma se calcula como \cod{int} y después se convierte. En \cod{s / 2} con \cod{s} de tipo \cod{float}, el \cod{2} se convierte antes de la división, así que la máquina virtual divide dos reales.
+
+\subsubsection{Revisiones Semánticas}
+La tabla lista cada revisión semántica y su mensaje, tal como lo imprime el compilador. Cada error toma la línea del token donde ocurre.
+
+\begin{longtable}{p{0.25\textwidth} p{0.22\textwidth} p{0.34\textwidth}}
+\toprule
+\textbf{Revisión} & \textbf{Ejemplo} & \textbf{Mensaje} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Revisión} & \textbf{Ejemplo} & \textbf{Mensaje} \\
+\midrule
+\endhead
+declarada antes de usarse & \cod{x = 1;} & \cod{'x' is not declared} \\[3pt]
+declarada una vez por alcance & \cod{int a; float a;} & \cod{'a' is already declared in line N} \\[3pt]
+tipo de asignaciones e inicializaciones & \cod{int a = 3.5;} & \cod{type mismatch: 'a' is int but the value is float} \\[3pt]
+tipos de los operandos & \cod{'a' + 1} & \cod{operator '+' needs numeric operands, found char and int} \\[3pt]
+división entre una constante cero & \cod{x / 0} & \cod{division by zero} \\[3pt]
+condiciones & \cod{if ('a') \{ \}} & \cod{the condition of 'if' must be bool or numeric, found char} \\[3pt]
+los arreglos necesitan un índice \cod{int} & \cod{v[1.5]} & \cod{array index must be int, found float} \\[3pt]
+índice constante dentro de los límites & \cod{v[5] = 1;} & \cod{index 5 is out of bounds for 'v' (size 3)} \\[3pt]
+número de índices & \cod{m[1] = 3;} & \cod{'m' needs 2 index(es), found 1} \\[3pt]
+listas de inicialización & \cod{int v[3] = \{1, 2, 3, 4\};} & \cod{too many values for 'v': size 3, found 4} \\[3pt]
+llamadas: la función existe & \cod{f(1);} & \cod{function 'f' is not declared} \\[3pt]
+llamadas: número y tipo de argumentos & \cod{twice(1, 2)} & \cod{function 'twice' expects 1 argument(s) but got 2} \\[3pt]
+\cod{void} en expresiones & \cod{int h = hello();} & \cod{function 'hello' returns void and cannot be used in an expression} \\[3pt]
+tipo de retorno & \cod{return 2.5;} & \cod{return type mismatch: 'main' returns int but the value is float} \\[3pt]
+falta \cod{return} & \cod{int f() \{ \}} & \cod{function 'f' must return a value of type int} \\[3pt]
+contexto de \cod{break} y \cod{continue} & \cod{break;} & \cod{'break' outside a loop or switch} \\[3pt]
+expresión y casos de \cod{switch} & \cod{case 1: ... case 1:} & \cod{duplicate case value 1} \\[3pt]
+formato de \cod{printf} & \cod{printf("\%d \%d", a);} & \cod{printf format expects 2 argument(s) but got 1} \\[3pt]
+tipos de los argumentos de \cod{printf} & \cod{printf("\%d", 1.5);} & \cod{printf argument 1 for '\%d' must be int, found float} \\[3pt]
+variables y parámetros \cod{void} & \cod{void v;} & \cod{variable 'v' cannot be void} \\[3pt]
+lado izquierdo de una asignación & \cod{(a + 1) = 2} & \cod{the left side of '=' must be a variable or an array element} \\
+\bottomrule
+\caption{Revisiones semánticas de la SDT y el mensaje de cada una.}\\
+\end{longtable}
+
+El análisis semántico no se detiene en el primer error. El árbol está completo, así que la SDT sigue y reporta todos los errores del programa, cada uno con su línea. Un programa sin función \cod{main} compila con una advertencia, pero no se puede ejecutar.
+
+\subsection{Fase 4: Código Intermedio}
+El generador de TAC recorre el AST con tipos y produce cuádruplos. Los temporales se llaman \cod{t1}, \cod{t2}, \ldots{} y las etiquetas \cod{L1}, \cod{L2}, \ldots{}. La tabla muestra el conjunto de instrucciones.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.38\textwidth} p{0.44\textwidth}}
+\toprule
+\textbf{Instrucción} & \textbf{Significado} \\
+\midrule
+\cod{x = y}, \cod{x = y op z}, \cod{x = -y}, \cod{x = !y} & copia, operaciones binarias y unarias \\[3pt]
+\cod{x = (float) y} & conversión insertada por la SDT \\[3pt]
+\cod{x = a[i]}, \cod{a[i] = x}, \cod{array a[n] : type} & acceso y reserva de arreglos (una matriz usa el índice \cod{i * columnas + j}) \\[3pt]
+\cod{goto L}, \cod{if x goto L}, \cod{ifFalse x goto L}, \cod{L:} & control de flujo \\[3pt]
+\cod{param x}, \cod{t = call f, n}, \cod{return x} & llamadas con \cod{n} parámetros, retorno \\[3pt]
+\cod{func f(params)}, \cod{endfunc f} & límites de una función \\[3pt]
+\cod{print x}, \cod{printf "fmt", n} & salida \\[3pt]
+\cod{halt} & fin del programa \\
+\bottomrule
+\end{tabular}
+\caption{Conjunto de instrucciones del código de tres direcciones.}
+\end{table}
+
+Primero se traducen las declaraciones globales, luego \cod{call main, 0} y \cod{halt}, y después las funciones. Una variable global sin valor empieza en cero, como en C. Las sentencias de control siguen los esquemas vistos en clase:
+
+\begin{itemize}
+    \item \cod{if (c) B1 else B2}: \cod{ifFalse c goto L1}, B1, \cod{goto L2}, \cod{L1:}, B2, \cod{L2:}.
+    \item \cod{while (c) B}: \cod{L1:}, \cod{ifFalse c goto L2}, B, \cod{goto L1}, \cod{L2:}. \cod{break} salta a L2 y \cod{continue} a L1.
+    \item \cod{for (i; c; u) B}: i, \cod{L1:}, \cod{ifFalse c goto L3}, B, \cod{L2:}, u, \cod{goto L1}, \cod{L3:}. \cod{continue} salta a L2, así la actualización se sigue ejecutando.
+    \item \cod{switch (e)}: una comparación y un salto condicional por cada \cod{case}, un salto a \cod{default} (o al final), y luego los brazos en orden con sus etiquetas. Un brazo sin \cod{break} pasa al siguiente, como en C.
+    \item \cod{a \&\& b} y \cod{a || b}: evaluación en cortocircuito con saltos. El segundo operando no se evalúa cuando el primero decide el resultado.
+\end{itemize}
+
+\textbf{Ejemplo.} La columna izquierda es el código fuente y la derecha su TAC:
+
+\begin{minipage}[t]{0.42\textwidth}
+\begin{lstlisting}
+int main() {
+  int a = 2;
+  int b = a * 3 + 0;
+  if (b > 5 && a != 0) {
+    print(b);
+  }
+  return 0;
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\begin{lstlisting}
+t1 = call main, 0
+halt
+func main()
+  a = 2
+  t2 = a * 3
+  t3 = t2 + 0
+  b = t3
+  t5 = b > 5
+  ifFalse t5 goto L1
+  t6 = a != 0
+  ifFalse t6 goto L1
+  t4 = true
+  goto L2
+L1:
+  t4 = false
+L2:
+  ifFalse t4 goto L3
+  print b
+L3:
+  return 0
+endfunc main
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Fase 5: Optimización}
+El optimizador trabaja sobre el TAC y repite sus pasadas hasta que el código deja de cambiar. Las optimizaciones locales trabajan dentro de bloques básicos: un bloque termina en una etiqueta, un salto, un \cod{return} o una llamada. Las llamadas terminan el bloque porque la función llamada puede cambiar variables globales.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.26\textwidth} p{0.28\textwidth} p{0.28\textwidth}}
+\toprule
+\textbf{Optimización} & \textbf{Antes} & \textbf{Después} \\
+\midrule
+plegado de constantes & \cod{t1 = 2 * 3} & \cod{t1 = 6} \\[3pt]
+propagación de constantes & \cod{a = 2 ; t2 = a * 3} & \cod{t2 = 2 * 3} \\[3pt]
+propagación de copias & \cod{b = t3 ; print b} & \cod{print t3} \\[3pt]
+simplificación algebraica & \cod{t3 = t2 + 0}, \cod{x * 1} & \cod{t3 = t2}, \cod{x} \\[3pt]
+salto con condición constante & \cod{ifFalse true goto L1} & se elimina (\cod{ifFalse false goto L1} se vuelve \cod{goto L1}) \\[3pt]
+copia unida a su operación & \cod{t4 = i + 1 ; i = t4} & \cod{i = i + 1} \\[3pt]
+temporales muertos & \cod{t5 = a > 0} que nunca se lee & se elimina \\[3pt]
+código inalcanzable & instrucciones después de \cod{goto} o \cod{return} & se eliminan hasta la siguiente etiqueta \\[3pt]
+limpieza de saltos & \cod{goto L3 ; L3:}, cadenas \cod{goto L1 ; L1: goto L2} & se elimina, \cod{goto L2} \\[3pt]
+etiquetas sin uso & etiquetas a las que nadie salta & se eliminan \\
+\bottomrule
+\end{tabular}
+\caption{Optimizaciones aplicadas al TAC.}
+\end{table}
+
+Una optimización no debe cambiar el comportamiento del programa. La forma de revisar esta fase es ejecutar cada programa válido dos veces, una con el TAC original y otra con el TAC optimizado, y comparar las salidas.
+
+\subsection{Fase 6: Código Objeto}
+La máquina objetivo es una máquina de pila. Cada instrucción del TAC se vuelve una secuencia corta: meter los operandos (\cod{PUSH} para constantes, \cod{LOAD} para variables), aplicar la operación y guardar el resultado (\cod{STORE}). El código empieza con una directiva \cod{GLOBAL} por cada variable global.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.34\textwidth} p{0.48\textwidth}}
+\toprule
+\textbf{Instrucción} & \textbf{Efecto} \\
+\midrule
+\cod{PUSH k}, \cod{LOAD x}, \cod{STORE x}, \cod{POP} & meter una constante o una variable, sacar a una variable, descartar \\[3pt]
+\cod{ADD} \cod{SUB} \cod{MUL} \cod{DIV} \cod{MOD} & sacar \cod{b} y \cod{a}, meter \cod{a op b} (\cod{DIV} y \cod{MOD} de enteros truncan hacia cero) \\[3pt]
+\cod{LT} \cod{LE} \cod{GT} \cod{GE} \cod{EQ} \cod{NE}, \cod{NEG} \cod{NOT} \cod{TOFLOAT} & comparaciones, negación, no lógico, conversión a real \\[3pt]
+\cod{ALLOC a, n}, \cod{LOADA a}, \cod{STOREA a} & crear un arreglo de \cod{n} elementos, leer y escribir un elemento \\[3pt]
+\cod{JMP L}, \cod{JZ L}, \cod{JNZ L} & salto, salto si el valor sacado es falso o cero, salto si es verdadero \\[3pt]
+\cod{CALL f, n}, \cod{RET}, \cod{RETV} & llamada con \cod{n} argumentos tomados de la pila, retorno sin valor o con valor \\[3pt]
+\cod{PRINT}, \cod{PRINTF "fmt", n} & salida \\[3pt]
+\cod{GLOBAL x, size}, \cod{HALT} & declarar una variable global, terminar \\
+\bottomrule
+\end{tabular}
+\caption{Conjunto de instrucciones de la máquina de pila.}
+\end{table}
+
+Ejemplos del esquema de traducción, del TAC al código objeto:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.34\textwidth} p{0.48\textwidth}}
+\toprule
+\textbf{TAC} & \textbf{Código objeto} \\
+\midrule
+\cod{t2 = a * 3} & \cod{LOAD a} $\cdot$ \cod{PUSH 3} $\cdot$ \cod{MUL} $\cdot$ \cod{STORE t2} \\[3pt]
+\cod{x = t2} & \cod{LOAD t2} $\cdot$ \cod{STORE x} \\[3pt]
+\cod{t3 = v[i]} & \cod{LOAD i} $\cdot$ \cod{LOADA v} $\cdot$ \cod{STORE t3} \\[3pt]
+\cod{ifFalse t4 goto L1} & \cod{LOAD t4} $\cdot$ \cod{JZ L1} \\[3pt]
+\cod{param x} $\cdot$ \cod{t5 = call f, 1} & \cod{LOAD x} $\cdot$ \cod{CALL f, 1} $\cdot$ \cod{STORE t5} \\[3pt]
+\cod{return t5} & \cod{LOAD t5} $\cdot$ \cod{RETV} \\
+\bottomrule
+\end{tabular}
+\caption{Ejemplos de traducción del TAC al código objeto.}
+\end{table}
+
+\subsection{Fase 7: Máquina Virtual}
+Antes de ejecutar, la máquina virtual enlaza el programa: recorre el código objeto una vez y registra la posición de cada etiqueta, de cada función y los parámetros de cada una, para que cada salto y cada llamada vayan directo a su dirección. Este es el trabajo que hace un enlazador con el código objeto. Después ejecuta las instrucciones desde la primera. Su memoria tiene tres partes: el \textbf{área global}, un \textbf{registro de activación} por cada llamada activa con sus parámetros, locales y temporales, y la \textbf{pila de operandos}. \cod{CALL} toma los argumentos de la pila, crea un registro de activación, los asigna a los parámetros y guarda la dirección de retorno. \cod{RET} y \cod{RETV} quitan el registro, regresan y dejan el valor de retorno en la pila.
+
+La máquina reporta estos errores en tiempo de ejecución con la línea del código fuente: división entre cero, un índice fuera de límites, una variable leída antes de tener valor, más de 500 llamadas anidadas (recursión infinita) y más de un millón de instrucciones (un ciclo infinito). La salida de \cod{print} y \cod{printf} se junta y se muestra al final.
+
+\subsection{Exportación del AST}
+El AST se puede mostrar de dos formas. Como \textbf{texto}, con un nodo por línea y caracteres de recuadro para las ramas, y como archivo \textbf{Graphviz DOT} con una caja redondeada por nodo, que cualquier programa que lea el lenguaje DOT puede dibujar.
+
+\subsection{Interfaz de Usuario}
+\cod{compile.py} recibe un archivo (\cod{--file}), una cadena (\cod{--text}) o la entrada estándar. Siempre imprime el estado de cada fase, los errores y la salida del programa. Las opciones imprimen cada resultado: \cod{--tokens}, \cod{--trace}, \cod{--ast}, \cod{--symbols}, \cod{--functions}, \cod{--tac}, \cod{--opt}, \cod{--asm} o \cod{--all}. \cod{--dot} escribe el AST en formato DOT y \cod{--no-run} compila sin ejecutar. El código de salida es 0 cuando el programa compila y se ejecuta sin errores y 1 en otro caso.
+
+Se puede agregar una interfaz gráfica como interfaz de usuario opcional.
+
+\subsection{Estructuras de Datos, Manejador de Errores y TDA de POO}
+El enunciado del proyecto da puntos extra por estos tres puntos. Esta sección muestra dónde está cada uno.
+
+\subsubsection{Estructuras de Datos}
+El lenguaje tiene arreglos de una y dos dimensiones, con listas de inicialización y revisión de límites en tiempo de compilación para índices constantes y en tiempo de ejecución para los demás. El compilador mismo está construido con las estructuras de datos vistas en los cursos de programación:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.22\textwidth} p{0.6\textwidth}}
+\toprule
+\textbf{Estructura} & \textbf{Dónde se usa} \\
+\midrule
+Pila & la pila del parser (nodos del árbol sintáctico), la pila de alcances, la pila de operandos y la pila de llamadas de la máquina virtual, las pilas de etiquetas de \cod{break} y \cod{continue} \\[3pt]
+Tabla hash (diccionario) & tabla de símbolos del léxico, cada alcance, la tabla de funciones, la tabla LL(1) $M[A, a]$, las etiquetas de la máquina virtual \\[3pt]
+Árbol & árbol sintáctico y árbol de sintaxis abstracta \\[3pt]
+Conjunto & FIRST y FOLLOW, palabras reservadas, nombres globales \\[3pt]
+Lista (secuencia) & tokens, cuádruplos del TAC, instrucciones del código objeto \\[3pt]
+Matriz & tabla de transiciones del AFD, tabla LL(1) \\
+\bottomrule
+\end{tabular}
+\caption{Estructuras de datos que usa el compilador.}
+\end{table}
+
+\subsubsection{Manejador de Errores}
+Cada fase detecta sus propios errores y los reporta en la terminal con el mismo formato, \cod{error in line n: <fase> error: <mensaje>}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.14\textwidth} p{0.36\textwidth} p{0.32\textwidth}}
+\toprule
+\textbf{Fase} & \textbf{Qué detecta} & \textbf{Qué pasa después} \\
+\midrule
+Léxica & caracteres que no pertenecen al lenguaje, constantes de carácter, cadenas y comentarios sin cerrar & modo pánico: se salta el carácter y el escaneo continúa, así se reportan todos los errores léxicos, luego la compilación se detiene \\[3pt]
+Sintáctica & un token que no puede continuar el programa (celda vacía de la tabla LL(1) o terminal que no coincide) & el mensaje lista los terminales esperados, un \cod{';'} faltante se reporta en su propia línea, el parser se detiene \\[3pt]
+Semántica & las 21 revisiones de la sección Revisiones Semánticas & el tipo \cod{error} evita errores en cascada y se reportan todos los errores, la compilación se detiene antes del TAC \\[3pt]
+Ejecución & división entre cero, índice fuera de límites, variable sin valor, recursión o ciclo infinito & la máquina virtual se detiene y muestra la salida producida hasta ese momento \\
+\bottomrule
+\end{tabular}
+\caption{Manejo de errores en cada fase.}
+\end{table}
+
+\subsubsection{Tipos de Datos Abstractos de Programación Orientada a Objetos}
+Cada estructura es una clase que oculta su representación y solo ofrece sus operaciones. Los demás módulos usan las operaciones y nunca el interior de la clase.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.26\textwidth} p{0.14\textwidth} p{0.42\textwidth}}
+\toprule
+\textbf{Clase (TDA)} & \textbf{Módulo} & \textbf{Operaciones} \\
+\midrule
+\cod{Token}, \cod{SymbolTable} & lexer & clasificar un lexema, insertar un identificador, buscarlo, agregar una línea \\[3pt]
+\cod{Grammar} & parser & cargar las producciones, FIRST de una secuencia, FIRST y FOLLOW de cada no terminal \\[3pt]
+\cod{LL1Table} & parser & construir, obtener $M[A, a]$, terminales esperados de un renglón, lanzar \cod{LL1Conflict} \\[3pt]
+\cod{Node}, \cod{AST} & parser, compiler & hijos, mostrar como texto, contar nodos, exportar DOT \\[3pt]
+\cod{ScopeStack}, \cod{Symbol} & compiler & meter, sacar, declarar, buscar, buscar en el alcance actual, tamaño y dirección \\[3pt]
+\cod{FunctionTable}, \cod{FunctionInfo} & compiler & agregar, buscar, firma, parámetros \\[3pt]
+\cod{Quad}, \cod{Lit} & compiler & operandos que lee, nombre que escribe, texto \\[3pt]
+\cod{Optimizer}, \cod{OptimizationReport} & compiler & optimizar, conteo de cada optimización \\[3pt]
+\cod{VirtualMachine}, \cod{Frame} & compiler & enlazar, ejecutar, leer y guardar, reportar errores de ejecución \\
+\bottomrule
+\end{tabular}
+\caption{Clases del compilador usadas como tipos de datos abstractos.}
+\end{table}
+
+% =====================================================================
+\section{Conclusiones}
+
+El proyecto mostró cómo la teoría del curso se convierte en un compilador que funciona. Cada fase se construyó a partir de su definición: el léxico sigue la tabla de transiciones de un AFD obtenido de expresiones regulares, el parser sigue una tabla construida con FIRST y FOLLOW, la SDT evalúa atributos en el orden de una definición L-atribuida, y la parte de síntesis aplica los esquemas de traducción y las optimizaciones vistas en clase. No se usó ningún generador ni biblioteca de análisis, así que cada decisión se puede relacionar con una regla de la teoría.
+
+Elegir un parser descendente LL(1) tuvo un costo y un beneficio. La gramática se tuvo que escribir con cuidado, eliminando la recursión por la izquierda, factorizando prefijos y exigiendo bloques después de \cod{if} y \cod{else} para evitar el \textit{else} colgante. A cambio, la tabla se pudo construir y revisar directamente, con 366 celdas y sin conflictos, y los atributos heredados de la SDT se evaluaron en el mismo orden en que el parser construye el árbol. La ampliación de 27 a 118 producciones conservó la propiedad LL(1) porque a cada construcción nueva se le aplicaron las mismas transformaciones.
+
+La SDT mostró por qué hace falta el análisis semántico. Muchos programas que la gramática acepta están mal: una variable usada antes de su declaración, un \cod{float} guardado en un \cod{int}, un \cod{break} fuera de un ciclo o una llamada con un número equivocado de argumentos. Estas revisiones dependen del contexto, que una gramática libre de contexto no puede expresar, y la tabla de símbolos con alcances anidados y la tabla de funciones dan ese contexto. Darle el tipo \cod{error} a una expresión que ya falló permitió reportar cada error semántico de un programa una sola vez.
+
+El código intermedio separó el análisis de la síntesis. El optimizador trabaja sobre el TAC sin saber nada del lenguaje fuente ni de la máquina objetivo, y el generador de código solo traduce instrucciones. Ejecutar cada programa con y sin optimizaciones es la forma de revisar que conservan su comportamiento. La máquina virtual cierra el ciclo: ejecuta el programa y reporta con su línea los errores que solo pueden aparecer al ejecutar, como una división entre cero con una variable.
+
+Como trabajo futuro, el lenguaje podría aceptar \cod{++}, \cod{--} y asignaciones compuestas, que requieren separar una clase de caracteres del AFD, arreglos como parámetros, cadenas como valores y entrada del usuario. El optimizador podría agregar análisis de flujo de datos global entre bloques básicos, y el generador de código podría producir código para una arquitectura real con registros.
+
+% =====================================================================
+\section{Referencias}
+
+\begingroup
+\setlength{\parindent}{-1.27cm}
+\setlength{\leftskip}{1.27cm}
+\setlength{\parskip}{0.4cm}
+
+[1] Aho, A. V., Lam, M. S., Sethi, R., \& Ullman, J. D. (2008). \textit{Compiladores: principios, técnicas y herramientas} (2a ed.). Pearson Educación.
+
+[2] Louden, K. C. (2004). \textit{Construcción de compiladores: principios y práctica}. Thomson.
+
+[3] Python Software Foundation. \textit{Python 3 documentation}. https://docs.python.org/3/
+
+[4] Graphviz. \textit{DOT Language}. https://graphviz.org/doc/info/lang.html
+
+[5] Equipo 06. \textit{Entrega del analizador léxico} y \textit{entrega Parser \& SDT} de este curso (gramática G1, catálogo de tokens, diseño del AFD y de la tabla LL(1)).
+
+\endgroup
+
+% =====================================================================
+\section{Apéndice A. Conjuntos FIRST y FOLLOW}
+
+Calculados por el programa con el método de punto fijo para los 52 no terminales de la gramática.
+
+\begin{longtable}{p{0.13\textwidth} p{0.33\textwidth} p{0.36\textwidth}}
+\toprule
+\textbf{No terminal} & \textbf{FIRST} & \textbf{FOLLOW} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No terminal} & \textbf{FIRST} & \textbf{FOLLOW} \\
+\midrule
+\endhead
+Program & \{ \k{type}, \e \} & \{ \k{\$} \} \\[3pt]
+ExtList & \{ \k{type}, \e \} & \{ \k{\$} \} \\[3pt]
+External & \{ \k{type} \} & \{ \k{type}, \k{\$} \} \\[3pt]
+ExtRest & \{ \k{(}, \k{;}, \k{,}, \k{[}, \k{=} \} & \{ \k{type}, \k{\$} \} \\[3pt]
+Params & \{ \k{type}, \e \} & \{ \k{)} \} \\[3pt]
+ParamMore & \{ \k{,}, \e \} & \{ \k{)} \} \\[3pt]
+Param & \{ \k{type} \} & \{ \k{)}, \k{,} \} \\[3pt]
+ParamName & \{ \k{id}, \e \} & \{ \k{)}, \k{,} \} \\[3pt]
+DeclRest & \{ \k{,}, \k{[}, \k{=}, \e \} & \{ \k{;} \} \\[3pt]
+DeclMore & \{ \k{,}, \e \} & \{ \k{;} \} \\[3pt]
+Dims & \{ \k{[}, \e \} & \{ \k{;}, \k{,}, \k{=} \} \\[3pt]
+Dim2 & \{ \k{[}, \e \} & \{ \k{;}, \k{,}, \k{=} \} \\[3pt]
+Init & \{ \k{=}, \e \} & \{ \k{;}, \k{,} \} \\[3pt]
+InitVal & \{ \k{id}, \k{(}, \k{num}, \k{\{}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{;}, \k{,} \} \\[3pt]
+InitList & \{ \k{id}, \k{(}, \k{num}, \k{\{}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{\}} \} \\[3pt]
+InitMore & \{ \k{,}, \e \} & \{ \k{\}} \} \\[3pt]
+InitItem & \{ \k{id}, \k{(}, \k{num}, \k{\{}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{,}, \k{\}} \} \\[3pt]
+ExprList & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{\}} \} \\[3pt]
+ExprMore & \{ \k{,}, \e \} & \{ \k{)}, \k{\}} \} \\[3pt]
+Block & \{ \k{\{} \} & \{ \k{type}, \k{id}, \k{\{}, \k{\}}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \k{else}, \k{case}, \k{default}, \k{\$} \} \\[3pt]
+StmtList & \{ \k{type}, \k{id}, \k{\{}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \e \} & \{ \k{\}}, \k{case}, \k{default} \} \\[3pt]
+Stmt & \{ \k{type}, \k{id}, \k{\{}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if} \} & \{ \k{type}, \k{id}, \k{\{}, \k{\}}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \k{case}, \k{default} \} \\[3pt]
+IdStmt & \{ \k{(}, \k{[}, \k{=} \} & \{ \k{;} \} \\[3pt]
+Index2 & \{ \k{[}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-}, \k{*}, \k{/}, \k{\%} \} \\[3pt]
+IfStmt & \{ \k{if} \} & \{ \k{type}, \k{id}, \k{\{}, \k{\}}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \k{case}, \k{default} \} \\[3pt]
+ElsePart & \{ \k{else}, \e \} & \{ \k{type}, \k{id}, \k{\{}, \k{\}}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \k{case}, \k{default} \} \\[3pt]
+ElseBody & \{ \k{\{}, \k{if} \} & \{ \k{type}, \k{id}, \k{\{}, \k{\}}, \k{while}, \k{for}, \k{switch}, \k{break}, \k{continue}, \k{return}, \k{print}, \k{printf}, \k{if}, \k{case}, \k{default} \} \\[3pt]
+ForInit & \{ \k{type}, \k{id}, \e \} & \{ \k{;} \} \\[3pt]
+ForCond & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real}, \e \} & \{ \k{;} \} \\[3pt]
+ForUpdate & \{ \k{id}, \e \} & \{ \k{)} \} \\[3pt]
+CaseList & \{ \k{case}, \e \} & \{ \k{\}}, \k{default} \} \\[3pt]
+CaseConst & \{ \k{num}, \k{chr}, \k{true}, \k{false} \} & \{ \k{:} \} \\[3pt]
+DefaultPart & \{ \k{default}, \e \} & \{ \k{\}} \} \\[3pt]
+RetVal & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real}, \e \} & \{ \k{;} \} \\[3pt]
+PrintArgs & \{ \k{,}, \e \} & \{ \k{)} \} \\[3pt]
+Args & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real}, \e \} & \{ \k{)} \} \\[3pt]
+Expr & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{\}} \} \\[3pt]
+AssignTail & \{ \k{=}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{\}} \} \\[3pt]
+Or$'$ & \{ \k{||}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}} \} \\[3pt]
+And & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||} \} \\[3pt]
+And$'$ & \{ \k{\&\&}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||} \} \\[3pt]
+Eq & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&} \} \\[3pt]
+Eq$'$ & \{ \k{==}, \k{!=}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&} \} \\[3pt]
+Rel & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=} \} \\[3pt]
+Rel$'$ & \{ \k{<}, \k{<=}, \k{>}, \k{>=}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=} \} \\[3pt]
+Add & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=} \} \\[3pt]
+Add$'$ & \{ \k{+}, \k{-}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=} \} \\[3pt]
+Mul & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-} \} \\[3pt]
+Mul$'$ & \{ \k{*}, \k{/}, \k{\%}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-} \} \\[3pt]
+Unary & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{-}, \k{!}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-}, \k{*}, \k{/}, \k{\%} \} \\[3pt]
+Primary & \{ \k{id}, \k{(}, \k{num}, \k{chr}, \k{true}, \k{false}, \k{real} \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-}, \k{*}, \k{/}, \k{\%} \} \\[3pt]
+IdExpr & \{ \k{(}, \k{[}, \e \} & \{ \k{)}, \k{;}, \k{,}, \k{]}, \k{=}, \k{\}}, \k{||}, \k{\&\&}, \k{==}, \k{!=}, \k{<}, \k{<=}, \k{>}, \k{>=}, \k{+}, \k{-}, \k{*}, \k{/}, \k{\%} \} \\
+\bottomrule
+\caption{Conjuntos FIRST y FOLLOW de los 52 no terminales.}\\
+\end{longtable}
+
+% =====================================================================
+\section{Apéndice B. Tabla de Análisis LL(1)}
+
+La tabla completa tiene 52 renglones y 45 columnas (\cod{src/compiler/data/ll1\_table.csv}). Abajo, cada renglón lista los terminales que tienen una entrada y el número de la producción de la sección Lenguaje y Gramática que va en ellos. Una celda vacía es un error sintáctico.
+
+\begin{longtable}{p{0.13\textwidth} p{0.70\textwidth}}
+\toprule
+\textbf{Renglón} & \textbf{Terminal $\rightarrow$ producción} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Renglón} & \textbf{Terminal $\rightarrow$ producción} \\
+\midrule
+\endhead
+Program & \k{\$} $\rightarrow$ 1 \\[3pt]
+ExtList & \k{\$} $\rightarrow$ 3 $\cdot$ \k{type} $\rightarrow$ 2 \\[3pt]
+External & \k{type} $\rightarrow$ 4 \\[3pt]
+ExtRest & \k{= ; , [} $\rightarrow$ 6 $\cdot$ \k{(} $\rightarrow$ 5 \\[3pt]
+Params & \k{)} $\rightarrow$ 8 $\cdot$ \k{type} $\rightarrow$ 7 \\[3pt]
+ParamMore & \k{)} $\rightarrow$ 10 $\cdot$ \k{,} $\rightarrow$ 9 \\[3pt]
+Param & \k{type} $\rightarrow$ 11 \\[3pt]
+ParamName & \k{id} $\rightarrow$ 12 $\cdot$ \k{) ,} $\rightarrow$ 13 \\[3pt]
+DeclRest & \k{= ; , [} $\rightarrow$ 14 \\[3pt]
+DeclMore & \k{;} $\rightarrow$ 16 $\cdot$ \k{,} $\rightarrow$ 15 \\[3pt]
+Dims & \k{= ; ,} $\rightarrow$ 18 $\cdot$ \k{[} $\rightarrow$ 17 \\[3pt]
+Dim2 & \k{= ; ,} $\rightarrow$ 20 $\cdot$ \k{[} $\rightarrow$ 19 \\[3pt]
+Init & \k{=} $\rightarrow$ 21 $\cdot$ \k{; ,} $\rightarrow$ 22 \\[3pt]
+InitVal & \k{id num real chr - ( true false !} $\rightarrow$ 23 $\cdot$ \k{\{} $\rightarrow$ 24 \\[3pt]
+InitList & \k{id num real chr - ( \{ true false !} $\rightarrow$ 25 \\[3pt]
+InitMore & \k{,} $\rightarrow$ 26 $\cdot$ \k{\}} $\rightarrow$ 27 \\[3pt]
+InitItem & \k{id num real chr - ( true false !} $\rightarrow$ 28 $\cdot$ \k{\{} $\rightarrow$ 29 \\[3pt]
+ExprList & \k{id num real chr - ( true false !} $\rightarrow$ 30 \\[3pt]
+ExprMore & \k{) \}} $\rightarrow$ 32 $\cdot$ \k{,} $\rightarrow$ 31 \\[3pt]
+Block & \k{\{} $\rightarrow$ 33 \\[3pt]
+StmtList & \k{id type \{ while for switch break continue return print printf if} $\rightarrow$ 34 $\cdot$ \k{\} case default} $\rightarrow$ 35 \\[3pt]
+Stmt & \k{id} $\rightarrow$ 37 $\cdot$ \k{type} $\rightarrow$ 36 $\cdot$ \k{\{} $\rightarrow$ 47 $\cdot$ \k{while} $\rightarrow$ 39 $\cdot$ \k{for} $\rightarrow$ 40 $\cdot$ \k{switch} $\rightarrow$ 41 $\cdot$ \k{break} $\rightarrow$ 42 $\cdot$ \k{continue} $\rightarrow$ 43 $\cdot$ \k{return} $\rightarrow$ 44 $\cdot$ \k{print} $\rightarrow$ 45 $\cdot$ \k{printf} $\rightarrow$ 46 $\cdot$ \k{if} $\rightarrow$ 38 \\[3pt]
+IdStmt & \k{=} $\rightarrow$ 48 $\cdot$ \k{(} $\rightarrow$ 50 $\cdot$ \k{[} $\rightarrow$ 49 \\[3pt]
+Index2 & \k{= + - * / \% ) ; , ] \} || \&\& == != < <= > >=} $\rightarrow$ 52 $\cdot$ \k{[} $\rightarrow$ 51 \\[3pt]
+IfStmt & \k{if} $\rightarrow$ 53 \\[3pt]
+ElsePart & \k{id type \{ \} while for switch break continue return print printf if case default} $\rightarrow$ 55 $\cdot$ \k{else} $\rightarrow$ 54 \\[3pt]
+ElseBody & \k{\{} $\rightarrow$ 56 $\cdot$ \k{if} $\rightarrow$ 57 \\[3pt]
+ForInit & \k{id} $\rightarrow$ 59 $\cdot$ \k{;} $\rightarrow$ 60 $\cdot$ \k{type} $\rightarrow$ 58 \\[3pt]
+ForCond & \k{id num real chr - ( true false !} $\rightarrow$ 61 $\cdot$ \k{;} $\rightarrow$ 62 \\[3pt]
+ForUpdate & \k{id} $\rightarrow$ 63 $\cdot$ \k{)} $\rightarrow$ 64 \\[3pt]
+CaseList & \k{\} default} $\rightarrow$ 66 $\cdot$ \k{case} $\rightarrow$ 65 \\[3pt]
+CaseConst & \k{num} $\rightarrow$ 67 $\cdot$ \k{chr} $\rightarrow$ 68 $\cdot$ \k{true} $\rightarrow$ 69 $\cdot$ \k{false} $\rightarrow$ 70 \\[3pt]
+DefaultPart & \k{\}} $\rightarrow$ 72 $\cdot$ \k{default} $\rightarrow$ 71 \\[3pt]
+RetVal & \k{id num real chr - ( true false !} $\rightarrow$ 73 $\cdot$ \k{;} $\rightarrow$ 74 \\[3pt]
+PrintArgs & \k{)} $\rightarrow$ 76 $\cdot$ \k{,} $\rightarrow$ 75 \\[3pt]
+Args & \k{id num real chr - ( true false !} $\rightarrow$ 77 $\cdot$ \k{)} $\rightarrow$ 78 \\[3pt]
+Expr & \k{id num real chr - ( true false !} $\rightarrow$ 79 \\[3pt]
+AssignTail & \k{=} $\rightarrow$ 80 $\cdot$ \k{) ; , ] \}} $\rightarrow$ 81 \\[3pt]
+Or$'$ & \k{= ) ; , ] \}} $\rightarrow$ 83 $\cdot$ \k{||} $\rightarrow$ 82 \\[3pt]
+And & \k{id num real chr - ( true false !} $\rightarrow$ 84 \\[3pt]
+And$'$ & \k{= ) ; , ] \} ||} $\rightarrow$ 86 $\cdot$ \k{\&\&} $\rightarrow$ 85 \\[3pt]
+Eq & \k{id num real chr - ( true false !} $\rightarrow$ 87 \\[3pt]
+Eq$'$ & \k{= ) ; , ] \} || \&\&} $\rightarrow$ 90 $\cdot$ \k{==} $\rightarrow$ 88 $\cdot$ \k{!=} $\rightarrow$ 89 \\[3pt]
+Rel & \k{id num real chr - ( true false !} $\rightarrow$ 91 \\[3pt]
+Rel$'$ & \k{= ) ; , ] \} || \&\& == !=} $\rightarrow$ 96 $\cdot$ \k{<} $\rightarrow$ 92 $\cdot$ \k{<=} $\rightarrow$ 93 $\cdot$ \k{>} $\rightarrow$ 94 $\cdot$ \k{>=} $\rightarrow$ 95 \\[3pt]
+Add & \k{id num real chr - ( true false !} $\rightarrow$ 97 \\[3pt]
+Add$'$ & \k{= ) ; , ] \} || \&\& == != < <= > >=} $\rightarrow$ 100 $\cdot$ \k{+} $\rightarrow$ 98 $\cdot$ \k{-} $\rightarrow$ 99 \\[3pt]
+Mul & \k{id num real chr - ( true false !} $\rightarrow$ 101 \\[3pt]
+Mul$'$ & \k{= + - ) ; , ] \} || \&\& == != < <= > >=} $\rightarrow$ 105 $\cdot$ \k{*} $\rightarrow$ 102 $\cdot$ \k{/} $\rightarrow$ 103 $\cdot$ \k{\%} $\rightarrow$ 104 \\[3pt]
+Unary & \k{id num real chr ( true false} $\rightarrow$ 108 $\cdot$ \k{-} $\rightarrow$ 106 $\cdot$ \k{!} $\rightarrow$ 107 \\[3pt]
+Primary & \k{id} $\rightarrow$ 110 $\cdot$ \k{num} $\rightarrow$ 111 $\cdot$ \k{real} $\rightarrow$ 112 $\cdot$ \k{chr} $\rightarrow$ 113 $\cdot$ \k{(} $\rightarrow$ 109 $\cdot$ \k{true} $\rightarrow$ 114 $\cdot$ \k{false} $\rightarrow$ 115 \\[3pt]
+IdExpr & \k{= + - * / \% ) ; , ] \} || \&\& == != < <= > >=} $\rightarrow$ 118 $\cdot$ \k{(} $\rightarrow$ 117 $\cdot$ \k{[} $\rightarrow$ 116 \\
+\bottomrule
+\caption{Tabla de análisis LL(1) $M[A, a]$ (números de producción de la gramática).}\\
+\end{longtable}
+
+\end{document}
