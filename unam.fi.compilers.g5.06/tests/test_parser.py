@@ -1,6 +1,6 @@
-"""Automated tests for the LL(1) parser and SDT evaluator.
+"""Pruebas automáticas del parser LL(1) y del SDT.
 
-Run from the repository root:
+Ejecutar desde la raíz del repositorio:
     python -m unittest discover -s tests -v
 """
 
@@ -45,7 +45,7 @@ def errors(result):
 
 
 class GrammarDesign(unittest.TestCase):
-    """Check the grammar and its FIRST and FOLLOW sets against Steps 3, 5, and 6 of the design."""
+    """La gramática y sus conjuntos coinciden con los Pasos 3, 5 y 6 del diseño."""
 
     def test_four_tuple(self):
         self.assertEqual(GRAMMAR.start, "Program")
@@ -95,10 +95,10 @@ class GrammarDesign(unittest.TestCase):
 class LL1TableDesign(unittest.TestCase):
 
     def test_table_has_no_conflicts_and_51_entries(self):
-        self.assertEqual(len(TABLE.cells), 51)  # LL1Table raises LL1Conflict if it finds a conflict.
+        self.assertEqual(len(TABLE.cells), 51)  # LL1Table lanza LL1Conflict si hubiera choque
 
     def test_generated_table_matches_designer_csv(self):
-        # Compare the generated table with the Model Designer's reference CSV.
+        # El CSV del repositorio es el entregable del Model Designer; el código no se aleja de él.
         self.assertEqual(TABLE.to_csv(), TABLE_PATH.read_text(encoding="utf-8"))
 
     def test_epsilon_productions_go_under_follow(self):
@@ -111,7 +111,7 @@ class LL1TableDesign(unittest.TestCase):
     def test_conflict_is_detected(self):
         from parser.model.grammar import Production
         from parser.model.ll1_table import LL1Conflict
-        # This simplified G0 example shows two Decl productions with a common prefix before left factoring.
+        # G0 del lexer antes del left factoring: dos producciones de Decl con el mismo prefijo.
         g0 = Grammar([Production(1, "Decl", ("int", "id", ";")),
                       Production(2, "Decl", ("int", "id", "=", "num", ";"))])
         with self.assertRaises(LL1Conflict):
@@ -214,7 +214,7 @@ class SDTRules(unittest.TestCase):
         ])
 
     def test_error_type_does_not_cascade(self):
-        # Report one error for the undeclared y and suppress follow-on errors from the addition and initialization.
+        # 'y' no existe: un solo mensaje, no otro más por la suma ni por la asignación.
         self.assertEqual(len(run("int x = y + 1 * 2;").sdt_errors), 1)
 
     def test_variable_is_not_visible_in_its_own_initializer(self):
@@ -226,7 +226,7 @@ class SDTRules(unittest.TestCase):
     def test_types_propagate_through_expressions(self):
         r = run("int a = 1;\nfloat b = (a + 2) * 0.5;")
         self.assertTrue(r.sdt_ok)
-        # Follow the tree from Program through StmtList, Stmt, Decl, and Decl' to the initializer Expr.
+        # Program → Stmt StmtList; StmtList → Stmt …; Stmt → Decl; Decl → Type id Decl'; Decl' → = Expr ;
         expr = r.tree.children[1].children[0].children[0].children[2].children[1]
         self.assertEqual(expr.symbol, "Expr")
         self.assertEqual(expr.attrs["type"], "float")
@@ -253,7 +253,7 @@ class SDTRules(unittest.TestCase):
 
 
 class Outputs(unittest.TestCase):
-    """Check the three output cases from Step 12 of the design against the assignment's requirements."""
+    """Las tres salidas del Paso 12 del diseño, tal como las pide la práctica."""
 
     def test_success(self):
         self.assertEqual(output("int x = 10;"),
