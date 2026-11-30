@@ -1,4 +1,4 @@
-"""Errores léxicos y su recuperación en modo pánico (sección 5.4)."""
+"""Lexical error handler."""
 
 from dataclasses import dataclass
 
@@ -41,12 +41,10 @@ class ErrorHandler:
         if end_of_line == -1:
             end_of_line = len(text)
         if stuck_state in STRING_STATES:
-            return end_of_line  # el salto de línea se escanea después como espacio
+            return end_of_line  # Skip to the end of the line to avoid interpreting the remaining characters as separate tokens.
         if stuck_state in CHAR_STATES:
-            # Hasta la siguiente comilla simple de la misma línea, para que 'ab'
-            # no se convierta en un identificador falso más otro error.
             closing = text.find("'", pos + 1, end_of_line)
             return closing + 1 if closing != -1 else end_of_line
         if stuck_state in COMMENT_STATES:
             return len(text)
-        return pos + 1  # carácter inesperado: se salta solo ese carácter
+        return pos + 1  # Skip the unexpected character and continue scanning.

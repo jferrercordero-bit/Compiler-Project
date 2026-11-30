@@ -1,17 +1,16 @@
-"""Asigna el TokenType según el estado final y el lexema (secciones 2 y 5.3)."""
+"""Assigns a TokenType to a lexeme based on the final state of the DFA."""
 
 from .token_type import TokenType as T
 
-# Tabla de búsqueda: se consulta solo para lexemas que terminan en q1.
+# Lookup table: maps lexemes that end in q1 to their corresponding token types.
 LOOKUP = {
     "int": T.INT, "float": T.FLOAT, "char": T.CHAR, "double": T.DOUBLE,
     "void": T.VOID, "return": T.RETURN, "if": T.IF, "else": T.ELSE,
     "while": T.WHILE, "for": T.FOR, "print": T.PRINT,
     "true": T.TRUE, "false": T.FALSE,
-    # Proyecto final
+    # Final phase
     "bool": T.BOOL, "break": T.BREAK, "continue": T.CONTINUE, "switch": T.SWITCH,
     "case": T.CASE, "default": T.DEFAULT,
-    # printf sigue siendo identificador, como en la primera entrega; el parser lo reconoce.
 }
 
 OPERATORS = {
@@ -28,7 +27,7 @@ PUNCTUATION = {
 
 SPECIALS = {"#": T.HASH, ".": T.DOT}
 
-# Estados finales cuyo lexema se reconoce pero no es token (regla 3 de prioridad).
+# Final states that correspond to lexemes that should be discarded (not returned as tokens).
 DISCARDED_STATES = frozenset({"q9", "q18", "q19"})
 
 _OPERATOR_STATES = frozenset({"q7", "q8", "q12", "q13", "q14", "q15"})
@@ -37,11 +36,11 @@ _FIXED = {"q2": T.INT_CONST, "q4": T.FLOAT_CONST, "q24": T.CHAR_CONST, "q6": T.S
 
 class TokenClassifier:
     def classify(self, final_state: str, lexeme: str) -> T | None:
-        """Devuelve el TokenType, o None si el lexema se descarta."""
+        """Returns the TokenType, or None if the lexeme is discarded."""
         if final_state in DISCARDED_STATES:
             return None
         if final_state == "q1":
-            # Regla 2 de prioridad: la tabla gana sobre identificador.
+            # Priority rule 2: the lookup table takes precedence over identifiers.
             return LOOKUP.get(lexeme, T.ID)
         if final_state in _FIXED:
             return _FIXED[final_state]
@@ -51,4 +50,4 @@ class TokenClassifier:
             return PUNCTUATION[lexeme]
         if final_state == "q17":
             return SPECIALS[lexeme]
-        raise ValueError(f"{final_state} no es un estado final")
+        raise ValueError(f"{final_state} is not a valid final state for lexeme '{lexeme}'")

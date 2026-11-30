@@ -1,4 +1,4 @@
-"""Un token reconocido: tipo, lexema y posición donde empieza."""
+"""Represents a recognized token with its type, lexeme, and starting position."""
 
 from dataclasses import dataclass
 

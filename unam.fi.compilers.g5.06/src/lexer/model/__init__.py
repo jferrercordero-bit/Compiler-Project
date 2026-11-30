@@ -1,1 +1,1 @@
-"""Capa de modelo: autómata, tablas y tokens."""
+"""Model layer: automaton, tables, and tokens."""
